@@ -624,11 +624,8 @@ class ContrastiveLoss(nn.Module):
 class HeritabilityAuxLoss(nn.Module):
     r"""Mean-squared error between the batch-level \hat{h}^2 and a known
     ground-truth target. Only defined on synthetic cohorts where h^2 is known.
-
     The differentiable h^2 estimate is
-
         \hat{h}^2 = 2 * (mean(cos(z_MZ_a, z_MZ_b)) - mean(cos(z_DZ_a, z_DZ_b)))
-
     If a mini-batch lacks either MZ or DZ pairs we emit 0 (and a flag) so the
     caller can either skip or weight the aux term accordingly.
     """

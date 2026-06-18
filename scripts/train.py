@@ -23,6 +23,21 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.training import TrainConfig, run_cross_validation  # noqa: E402
 
+_MODEL_VARIANTS: dict[str, tuple[bool, bool]] = {
+    "graph_only_concat": (False, False),
+    "attention_node_mlp_no_gcn": (True, True),
+    "full_mha_gcn": (True, False),
+}
+
+
+def _split_in_channels(n: int, m: int) -> tuple[int, ...]:
+    if n % m != 0:
+        raise SystemExit(
+            f"--in-channels {n} must be divisible by --modality-parts {m}"
+        )
+    k = n // m
+    return tuple([k] * m)
+
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
@@ -78,6 +93,36 @@ def _parse_args() -> argparse.Namespace:
         help="Encoder: graph-only (GNN), multimodal/fused (GNN+PRS), genetics_only (PRS ablation), "
              "or auto (graph if prs_dim=0 else multimodal).",
     )
+    p.add_argument(
+        "--model-variant",
+        choices=sorted(_MODEL_VARIANTS),
+        default=None,
+        help="Named P65 ablation preset (sets cross-modal attention + GCN flags). "
+             "Requires --modality-parts or --modality-feature-dims.",
+    )
+    p.add_argument(
+        "--modality-parts",
+        type=int,
+        default=None,
+        help="Split --in-channels into M equal modality blocks for cross-modal fusion.",
+    )
+    p.add_argument(
+        "--modality-feature-dims",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Explicit modality block sizes (must sum to --in-channels).",
+    )
+    p.add_argument(
+        "--modality-names",
+        nargs="*",
+        default=[],
+        help="Optional names for modality blocks (M1, M2, … if omitted).",
+    )
+    p.add_argument("--use-cross-modal-attention", action="store_true")
+    p.add_argument("--skip-graph-conv", action="store_true")
+    p.add_argument("--cross-modal-d-model", type=int, default=64)
+    p.add_argument("--cross-modal-num-heads", type=int, default=4)
 
     # Optim
     p.add_argument("--lr", type=float, default=1e-3)
@@ -119,6 +164,44 @@ def main() -> int:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
+    use_mha = args.use_cross_modal_attention
+    skip_gcn = args.skip_graph_conv
+    if args.model_variant is not None:
+        use_mha, skip_gcn = _MODEL_VARIANTS[args.model_variant]
+
+    modality_dims: tuple[int, ...] | None
+    if args.modality_feature_dims:
+        modality_dims = tuple(args.modality_feature_dims)
+        if sum(modality_dims) != args.in_channels:
+            raise SystemExit(
+                "--modality-feature-dims must sum to --in-channels "
+                f"({sum(modality_dims)} != {args.in_channels})"
+            )
+    elif args.modality_parts is not None:
+        modality_dims = _split_in_channels(args.in_channels, args.modality_parts)
+    else:
+        modality_dims = None
+
+    if args.model_variant is not None and modality_dims is None:
+        raise SystemExit(
+            f"--model-variant {args.model_variant!r} requires "
+            "--modality-parts or --modality-feature-dims"
+        )
+
+    m = len(modality_dims) if modality_dims else 0
+    if len(args.modality_names) >= m and m > 0:
+        modality_names: tuple[str, ...] = tuple(
+            args.modality_names[i] for i in range(m)
+        )
+    elif m > 0:
+        modality_names = tuple(f"M{i + 1}" for i in range(m))
+    else:
+        modality_names = ()
+
+    model_type = args.model_type
+    if args.model_variant is not None and model_type == "auto":
+        model_type = "graph"
+
     cfg = TrainConfig(
         data_root=args.data_root,
         output_dir=args.output_dir,
@@ -142,7 +225,13 @@ def main() -> int:
         prs_dropout=args.prs_dropout,
         prs_fusion=args.prs_fusion,
         genetics_mlp_num_hidden_blocks=args.genetics_mlp_num_hidden_blocks,
-        model_type=args.model_type,
+        model_type=model_type,
+        modality_feature_dims=modality_dims,
+        modality_names=modality_names,
+        use_cross_modal_attention=use_mha,
+        skip_graph_conv=skip_gcn,
+        cross_modal_d_model=args.cross_modal_d_model,
+        cross_modal_num_heads=args.cross_modal_num_heads,
         lr=args.lr,
         weight_decay=args.weight_decay,
         batch_size=args.batch_size,

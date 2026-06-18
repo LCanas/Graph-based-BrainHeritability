@@ -1,0 +1,50 @@
+### Useful RunAI Command Templates
+
+#### Build and Tag Your Docker Image (Run on Headnode)
+```bash
+# Define your image tag name (replace with your registry tag format if required)
+export docker_tag="aicregistry:5000/kuzoka/neuro-gnn:v1"
+
+# Build and push to the local BMEIS registry
+docker build . -f Dockerfile \
+  --tag ${docker_tag} --network=host \
+  --build-arg USER_ID=$(id -u) --build-arg GROUP_ID=$(id -g) --build-arg USER=${USER}
+
+docker push ${docker_tag}
+### Useful RunAI Command Templates
+
+#### Build and Tag Your Docker Image (Run on Headnode)
+```bash
+# Define your image tag name (replace with your registry tag format if required)
+export docker_tag="aicregistry:5000/kuzoka/neuro-gnn:v1"
+
+# Build and push to the local BMEIS registry
+docker build . -f Dockerfile \
+  --tag ${docker_tag} --network=host \
+  --build-arg USER_ID=$(id -u) --build-arg GROUP_ID=$(id -g) --build-arg USER=${USER}
+
+docker push ${docker_tag}
+#### Submit a GPU Training Job (100-Epoch Comprehensive Benchmark)
+```bash
+runai submit --name neuro-gnn-100epochs \
+  --image aicregistry:5000/kuzoka/neuro-gnn:v1 \
+  --run-as-user \
+  --gpu 1 \
+  --project kuzoka \
+  --volume /nfs:/nfs \
+  --command -- bash /nfs/home/kuzoka/NeuroSpectral-GNN/scripts/train_all.sh
+###Monitor and Debug Your Jobs
+```bash
+# Check overall job queue/status
+runai list --project kuzoka
+
+# Troubleshoot a failing job pod
+runai describe job neuro-gnn-run1 -p kuzoka
+
+# View streaming console outputs
+runai logs neuro-gnn-run1
+
+### Next Steps
+1. Save your long package list text into a file named `requirements.txt` in your project folder.
+2. Commit both files and push them to your repository (`git add Dockerfile requirements.txt .cursorrules`, `git commit -m "feat: add cluster docker configuration"`, `git push`).
+3. SSH into the cluster via your standard terminal (`ssh dgx`), pull the changes, and you're fully ready to build your image!

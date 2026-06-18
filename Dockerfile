@@ -1,26 +1,29 @@
-# CPU image for Linux CI / reviewer reproducibility.
-# Local M1 development: prefer the Conda env (see README).
+# Base it on the official cluster PyTorch image provided by KCL BMEIS
+FROM nvcr.io/nvidia/pytorch:22.11-py3
 
-FROM python:3.10-slim-bookworm
+ARG USER_ID
+ARG GROUP_ID
+ARG USER
 
+# Setup the user permissions exactly as KCL requires to avoid file ownership issues
+RUN addgroup --gid $GROUP_ID $USER && \
+    adduser --disabled-password --gecos '' --uid $USER_ID --gid $GROUP_ID $USER
+
+WORKDIR /nfs/home/$USER
+
+# Set up environment variables from your original setup
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-WORKDIR /app
+ENV PYTHONPATH=/nfs/home/$USER/NeuroSpectral-GNN
 
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir \
-    torch torchvision \
-    --index-url https://download.pytorch.org/whl/cpu
+# Copy requirements list first to utilize Docker build caching
+COPY requirements.txt .
 
-RUN pip install --no-cache-dir torch-geometric
+# Upgrade pip and install all project dependencies (including PyG, Nilearn, Scikit-Learn)
+# NOTE: We use `--no-cache-dir` to keep the image slim, and don't re-install heavy torch packages 
+# since they are already pre-optimized inside the NVIDIA base image.
+RUN pip3 install --no-cache-dir --upgrade pip && \
+    pip3 install --no-cache-dir -r requirements.txt
 
-RUN pip install --no-cache-dir \
-    nilearn nibabel scikit-learn pandas numpy matplotlib joblib tensorboard scipy pytest pyyaml
-
-COPY src/ ./src/
-COPY scripts/ ./scripts/
-COPY tests/ ./tests/
-COPY requirements-dev.txt ./
-
-ENV PYTHONPATH=/app
-CMD ["python", "-m", "pytest", "tests", "-q", "--tb=short"]
+# Maintain user ownership of the home workspace directory
+USER $USER
