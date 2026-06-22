@@ -1,0 +1,64 @@
+{
+  "pipeline": "structural_desikan_killiany_68",
+  "graph_config": {
+    "sparsify_strategy": "anatomical",
+    "node_feature_mode": "structural",
+    "structural": {
+      "feature_names": [
+        "CT",
+        "SA",
+        "FA",
+        "MD",
+        "AD",
+        "RD"
+      ],
+      "morphology_names": [
+        "CT",
+        "SA"
+      ],
+      "diffusion_names": [
+        "FA",
+        "MD",
+        "AD",
+        "RD"
+      ],
+      "t1_key": "t1",
+      "t2_flair_key": "t2_flair",
+      "fa_key": "fa",
+      "md_key": "md",
+      "ad_key": "ad",
+      "rd_key": "rd",
+      "ct_key": "ct",
+      "sa_key": "sa",
+      "spatial_dims": 3,
+      "zscore_per_subject": true
+    }
+  },
+  "cli": {
+    "manifest": "data/structural_manifest.csv",
+    "bids_root": null,
+    "twin_manifest": null,
+    "output_dir": "data/brainweb_synthetic/cohort",
+    "freesurfer_subdir": "derivatives/freesurfer",
+    "subject_prefix": "sub-",
+    "no_zscore_nodes": false,
+    "no_image_volumes": false,
+    "image_volume_size": [
+      64,
+      64,
+      64
+    ],
+    "registration_method": "nilearn_resample",
+    "cache_dir": "/tmp/neuro_gnn_brainweb_cache",
+    "prs_csv": null,
+    "prs_id_col": "subject_id",
+    "prs_cols": null,
+    "prs_id_strip": "sub-",
+    "include_unrelated": true,
+    "unrelated_per_subject": 1,
+    "n_jobs": 1,
+    "overwrite": true,
+    "seed": 42,
+    "log_level": "INFO"
+  }
+}

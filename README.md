@@ -1,290 +1,207 @@
-<!-- NeuroSpectral-GNN — KCL Project 65 (pre–data–freeze documentation) -->
+# Graph-Based Brain Heritability
 
-# NeuroSpectral-GNN
-
-**Multimodal Siamese Graph Neural Networks for Heritability of Brain Organization**
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch)](https://pytorch.org/)
-[![Platform](https://img.shields.io/badge/Apple%20Silicon-MPS%20%7C%20CUDA%20%7C%20CPU-555555)](#installation)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/ucheuz/NeuroSpectral-GNN)
-
-**Repository:** [https://github.com/ucheuz/NeuroSpectral-GNN](https://github.com/ucheuz/NeuroSpectral-GNN) · *clone:* `git clone https://github.com/ucheuz/NeuroSpectral-GNN.git`
-
-*NeuroSpectral-GNN* is a **multimodal Siamese Graph Neural Network (GNN) framework** developed for **KCL Project 65** to disentangle **genetic** and **environmental** contributions to **brain structure and function** from **TwinsUK** neuroimaging and genomics. It combines multi-sequence MRI mapped to **SLIC supervoxels** (T1, T2-FLAIR, DWI) with **Polygenic Risk Scores (PRS)**, and learns a representation in which monozygotic (MZ) twin pairs are more similar than dizygotic (DZ) pairs. Learned and classical statistics are **reverse-mapped** into 3D volumes to form **heritability and interpretability atlases** suitable for thesis evaluation and grant reporting.
+A Siamese Graph Neural Network utilising image-domain multi-head cross-attention and Falconer twin optimization for structural brain heritability mapping.
 
 ---
 
-## Motivation in one paragraph
+## Project Overview
 
-If additive genetic effects shape mesoscale brain organization, then MZ co-twins should exhibit higher concordance for connectivity or morphology-derived phenotypes than DZ co-twins. A **Siamese** encoder with **contrastive** objectives operationalizes that principle on **graph-structured** brain data, while a **genetics** branch encodes high-dimensional PRS. **Cross-modal attention** modulates per-node use of each imaging-derived modality, and outputs can be **compared to classical heritability** (Falconer) estimated directly on the same connectomes.
+### Background
 
----
+Narrow-sense heritability (h²) measures the proportion of phenotypic variance explained by additive genetic effects. In twin studies, Falconer's estimator relates h² to within-pair correlations in monozygotic (MZ) and dizygotic (DZ) twins:
 
-## Architecture overview
+**h² = 2 (r_MZ − r_DZ)**
 
-### Siamese encoder and contrastive loss
+This project applies that framework to **structural** brain phenotypes rather than functional connectivity. Structural measures change slowly and are less sensitive to cognitive state, scanner task, or session-specific BOLD fluctuations.
 
-For each family, two **subject graphs** (twins A and B) are encoded into embeddings **z<sub>A</sub>**, **z<sub>B</sub>**. Training encourages **high similarity** for true MZ (and to a lesser degree DZ) pairs and **separation** from unrelated or harder negatives, using a **contrastive** margin in cosine or Euclidean space. **Family-stratified K-fold** splits limit leakage of genetic background across train and validation.
+### Graph representation: Desikan–Killiany (68 nodes)
 
-### Graph branch and multimodal fusion
+Each subject is represented as a graph with **68 nodes** corresponding to the Desikan–Killiany cortical parcellation (34 regions per hemisphere), registered via FreeSurfer surface annotations.
 
-- **Node features** derive from the functional connectome (e.g. **Fisher-z profile** per parcellation / supervoxel) with configurable sparsification (top-k, **proportional**, or thresholded edges).
-- **Message passing** uses spectral-style GCN-style layers; edge weights and pooling are configurable in `TrainConfig` / the training CLI.
-- **Genetics (PRS)**: a dedicated **MLP** (`genetics_encoder.py`) with **BatchNorm**, **dropout**, and support for **variable effective dimension** in fusion modes.
+Functional fMRI parcellations group voxels by temporal co-activation. That approach:
 
-### Cross-modal attention
+- smooths individual gyral folding patterns;
+- assigns morphology to clusters that are not fixed anatomical landmarks;
+- introduces confounds from task and physiological state.
 
-When more than one imaging-derived modality is present (e.g. multiple feature blocks per supervoxel), a **transformer-style multi-head attention** block can learn **per-node** weights over modalities before or alongside graph convolutions, enabling **“modality dominance”** analysis for neuroscience interpretation.
+The Desikan–Killiany atlas instead anchors nodes to **surface gyral and sulcal landmarks**. Cortical thickness and surface area are computed on **biologically homologous regions** across subjects, preserving cortical topology for twin comparison.
 
-### Classical statistical baseline (dissertation / evaluation)
+### Input channels
 
-A separate path computes **Falconer** narrow-sense heritability on **raw** connectome-derived **per-node** (and optionally per-edge) scalars, **h<sup>2</sup> = 2(r<sub>MZ</sub> − r<sub>DZ</sub>)** with **Pearson** twin correlations, **clamped to [0, 1]**, and exports NIfTIs and scatter plots **against GNN saliency** for direct comparison. See [Usage examples](#usage-examples) and `scripts/baseline_heritability.py`.
+Node features combine morphometric and diffusion measurements at the cortical–white-matter junction:
 
----
+| Block | Source | Channels |
+|-------|--------|----------|
+| Morphology | FreeSurfer (`?h.thickness`, `?h.area`) | CT, SA |
+| Diffusion | DWI tractography / junction maps | FA, MD, AD, RD |
 
-## Pipeline workflow (end to end)
+Each subject graph therefore carries a **68 × 6** feature matrix plus an anatomical adjacency matrix.
 
-1. **Cohort and file validation**  
-   Run the BIDS / layout validator with your imaging root and a PRS table to confirm **NIfTI** presence, modality rules (T1, FLAIR, DWI, etc.), and **ID alignment** with **tabular PRS** before any heavy preprocessing.
+### Model objectives
 
-2. **Preprocessing**  
-   BOLD fMRI (or T1/FLAIR/DWI for morphometry pipelines where implemented) is reduced to time series, parcellated or **SLIC-segmented** in 3D, and converted to **Fisher-z** connectomes. Outputs follow a fixed layout: `subjects/{id}.pt` and `pairs.csv` (twin **A/B**, **zygosity**, labels).
-
-3. **Training and hyperparameter optimization**  
-   **Family-stratified** cross-validation, optional **heritable auxiliary** losses on synthetic cohorts, and **Optuna** for Bayesian search over learning rate, margin, width, and attention **hyperparameters** (see `scripts/optimize.py`).
-
-4. **Evaluation and ablations**  
-   Use validation metrics, h<sup>2</sup>-related diagnostics, and optional **ablation** scripts. Compare to the **Falconer** atlas and correlation with **GNN** saliency.
-
-5. **Interpretability (XAI)**  
-   **Integrated gradients** (and related) saliency on node features, **reverse-mapping** to **NIfTI** with `map_nodes_to_volume` (**heritability** / **saliency** atlases) and **modality dominance** atlases from attention (**dominance** = argmax over modalities per supervoxel).
-
-```mermaid
-flowchart LR
-  A[BIDS + PRS validation] --> B[Preprocess → graphs]
-  B --> C[Train / HPO]
-  C --> D[Eval + Falconer baseline]
-  D --> E[Saliency + dominance NIfTIs]
-```
+1. **Siamese encoder** — twin graphs (A, B) are mapped to embeddings **z_A**, **z_B** by a shared encoder.
+2. **Triplet contrastive constraints** — MZ pairs are pulled together, DZ pairs are separated by a smaller margin, and unrelated subjects act as negatives.
+3. **Cross-channel spatial attention** — MONAI 3D encoders and multi-head attention fuse morphology and diffusion volumes before region aggregation.
+4. **Falconer genetic loss** — an auxiliary objective aligns embedding similarity with the expected MZ > DZ ordering implied by Falconer h² on the same phenotypes.
 
 ---
 
-## Directory structure
-
-A concise view of the repository layout (Python **src** package, **scripts**, **tests**, **docs**, and run artifacts under **runs**):
+## Repository Layout
 
 ```text
 NeuroSpectral-GNN/
-├── LICENSE
-├── README.md
-├── requirements.txt
-├── requirements-dev.txt
-├── pytest.ini
-├── docs/
-│   └── spectral_primer.md
-├── figures/                    # static figures (optional for papers)
-├── notebooks/                  # exploratory notebooks
-├── runs/                      # local experiment outputs (git-ignored in whole or part)
-│   ├── <exp_name>/
-│   │   ├── config.json
-│   │   ├── fold_NN/           # e.g. best.pt, fold_result.json, tensorboard
-│   │   └── ...                # hpo, ablation, or interpretability subfolders
-│   └── mock_gallery/          # example NIfTIs from smoke pipeline
-├── scripts/                   # CLI entry points (all runnable from repo root)
-│   ├── validate_cohort_bids.py
-│   ├── preprocess_twins.py
-│   ├── generate_synthetic_twins.py
-│   ├── train.py
-│   ├── optimize.py            # Optuna HPO
-│   ├── baseline_heritability.py
-│   ├── generate_dominance_atlas.py
-│   ├── generate_mock_gallery.py
-│   ├── run_ablation.py
-│   ├── full_pipeline_test.py
-│   └── ...                    # h2_sweep, plot_latent_space, etc.
-├── src/                       # importable package
-│   ├── analysis/
-│   │   ├── heritability.py    # h², Falconer per-feature, embedding metrics
-│   │   └── splits.py          # family-stratified K-fold
-│   ├── models/
-│   │   ├── siamese_gnn.py     # Siamese, fusion, cross-modal MHA
-│   │   └── genetics_encoder.py
-│   ├── preprocessing/
-│   │   ├── bids_validator.py
-│   │   ├── slic_supervoxels.py  # 3D SLIC + midline / hemisphere masks
-│   │   ├── atlas.py, connectivity.py, graph.py, pipeline.py, ...
-│   │   ├── registration.py, synthetic.py, manifest.py
-│   │   └── ...
-│   ├── training/
-│   │   └── trainer.py
-│   └── utils/
-│       ├── brain_dataset.py, device.py, seeds.py, saliency.py
-│       ├── visualization.py  # NIfTI reverse map, bar charts, dominance plots
-│       └── synthetic_atlas.py
-└── tests/                     # pytest: models, BIDS, SLIC, interpretability, …
+├── synthetic_data/
+│   ├── data/                          # Synthetic data descriptions and quick-test fixtures
+│   └── generate_synthetic.py          # CLI/API to generate the twin dataset
+├── model/
+│   ├── gnn_graph_estimator.py         # Voxel-face spatial graph adjacency from structural inputs
+│   ├── gnn_predictor.py               # Siamese GNN: MZ vs DZ discrimination from graph features
+│   └── multi_modal_cross_channel_attention.py  # Cross-channel attention over imaging modalities
+├── training_routine/
+│   ├── train.py                       # Main training loop (seed locking, logging, checkpoints)
+│   ├── datasets.py                    # TwinBrainDataset loader for synthetic cohort profiles
+│   └── utils.py                       # Metrics (AUC, accuracy), seed init, training helpers
+├── inference/
+│   ├── inference.py                   # Load checkpoints and run on held-out samples
+│   └── predict_example.ipynb          # Step-by-step inference notebook
+└── model_trained/
+    └── checkpoints/                   # Saved weight artifacts (.pt)
 ```
 
-**Convention:** `runs/<experiment>/` is the recommended home for `config.json`, per-fold checkpoints, **Optuna** exports (`best_config.json`, `optuna_trials.csv`, plots), and interpretability products so thesis figures remain **reproducible** and **separate** from source code.
+Cohort metadata, manifests, and fixture layout are documented in **`synthetic_data/data/README.md`**.
+
+### Model variants
+
+Three encoder configurations are selectable from `training_routine/train.py` via `--model-variant`:
+
+| Variant | `multi_modal_cross_channel_attention.py` | `gnn_graph_estimator.py` | `gnn_predictor.py` |
+|---------|------------------------------------------|--------------------------|-------------------|
+| `full_mha_gcn` | Enabled (image-domain MHA) | Enabled (scaled GCN) | Siamese head + triplet / Falconer loss |
+| `attention_node_mlp_no_gcn` | Enabled | Disabled | Siamese head only |
+| `graph_only_concat` | Disabled | Disabled (concat fusion) | Siamese head only |
+
+Checkpoints from cross-validation are written under **`model_trained/checkpoints/<experiment>/`**.
 
 ---
 
 ## Installation
 
-### 1. Conda environment (recommended: M1 / Apple Silicon + MPS)
+Run all commands from the repository root.
+
+**1. Create the Conda environment**
 
 ```bash
 conda create -n neurognn python=3.10 -y
 conda activate neurognn
 ```
 
-### 2. PyTorch and scientific stack
-
-Install **PyTorch** with the [official instructions](https://pytorch.org/get-started/locally/) for your platform. For current Apple Silicon builds (MPS):
+**2. Install PyTorch**
 
 ```bash
 python -m pip install torch torchvision torchaudio
 ```
 
-**Verify MPS (optional on Mac):**
-
-```bash
-python -c "import torch; print('MPS available:', torch.backends.mps.is_available())"
-```
-
-### 3. PyTorch Geometric and neuroimaging dependencies
+**3. Install PyTorch Geometric, MONAI, and neuroimaging dependencies**
 
 ```bash
 python -m pip install torch-geometric
-python -m pip install nilearn nibabel scikit-image optuna
+python -m pip install monai nibabel nilearn scikit-image
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` pins additional packages (e.g. **pandas**, **scikit-learn**, **matplotlib**). Use **`python -m pip`** in the same environment to avoid path mismatches.
+**4. Confirm hardware acceleration**
 
-### 4. Development / tests (optional)
+Apple Silicon (MPS):
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+python -c "import torch; print('MPS:', torch.backends.mps.is_available())"
 ```
 
-**CPU / CUDA:** The same codebase runs on **CPU**; set device preference in training scripts (`--device auto` chooses **MPS** on supported Macs, else **CUDA** if available, else **CPU**).
+NVIDIA GPU (CUDA):
+
+```bash
+python -c "import torch; print('CUDA:', torch.cuda.is_available())"
+```
+
+Pass `--device mps`, `--device cuda`, or `--device auto` to `training_routine/train.py`.
 
 ---
 
-## Usage examples
+## Data Isolation and Local Test Bench
 
-### BIDS and PRS cohort validation
+All synthetic cohort files live under **`synthetic_data/data/`**. See **`synthetic_data/data/README.md`** for manifest schemas, output paths, and fixture descriptions.
 
-Check imaging completeness and **ID crosswalk** to your PRS table (paths below are examples):
+> **DO NOT UPLOAD ANY CLINICAL DATA. Only synthetic example data should be added.**
+
+Do not commit real participant MRI, DWI, FreeSurfer derivatives, or study identifiers. Use only the BrainWeb-derived synthetic cohort and locally generated mocks for development and grading.
+
+### Verification sequence
+
+The commands below reproduce the local test bench: generate the expanded **20-subject** twin dataset, preprocess at **64³** to stay within laptop GPU memory, compute phenotypic Falconer baseline metrics, and run **3-fold** stratified cross-validation.
+
+**Step 1 — Generate synthetic cohort**
 
 ```bash
-python scripts/validate_cohort_bids.py \
-  /path/to/bids_root \
-  /path/to/prs_cohort.csv \
-  --prs-id-col IID \
-  --verify-nib
+python synthetic_data/generate_synthetic.py --overwrite
 ```
 
-**Inputs:** a **BIDS-like** (or coerced) root with `sub-*` directories and a **CSV/TSV** of PRS columns. Optional: `--globs-json` for project-specific NIfTI patterns, `--csv-out` for a full machine-readable report.
+Writes BIDS-like fixtures and `synthetic_data/data/structural_manifest.csv`.
 
-### Optuna hyperparameter optimization
+**Step 2 — Preprocess to 68-node graphs (memory limit)**
 
 ```bash
-python scripts/optimize.py \
-  --data-root /path/to/cohort_with_subjects \
-  --output-dir runs/hpo1 \
-  --n-trials 20 --fold 0 --max-epochs 25 \
-  --in-channels 100 --use-cross-modal-attention \
-  --modality-feature-dims 30 30 40 \
+python synthetic_data/preprocess_structural_twins.py \
+  --manifest synthetic_data/data/structural_manifest.csv \
+  --output-dir synthetic_data/data/brainweb_synthetic/cohort \
+  --include-unrelated --overwrite \
+  --image-volume-size 64 64 64 \
+  --n-jobs 1 \
+  --cache-dir /tmp/neuro_gnn_brainweb_cache
+```
+
+The **`--image-volume-size 64 64 64`** flag is required on laptop hardware; full-resolution BrainWeb volumes (181×217×181) exceed MPS/CUDA memory during image-domain attention.
+
+**Step 3 — Phenotypic baseline (Falconer h² on node features)**
+
+```bash
+python training_routine/baseline_structural_heritability.py \
+  --cohort-root synthetic_data/data/brainweb_synthetic/cohort \
+  --manifest synthetic_data/data/structural_manifest.csv \
+  --output-dir synthetic_data/data/brainweb_synthetic/baseline_h2
+```
+
+Reports per-channel Falconer h² on the **68 × 6** phenotype matrix (CT, SA, FA, MD, AD, RD), independent of the GNN.
+
+**Step 4 — Cross-validation training**
+
+```bash
+python training_routine/train.py \
+  --data-root synthetic_data/data/brainweb_synthetic/cohort \
+  --output-dir model_trained/checkpoints/brainweb_synthetic \
+  --in-channels 6 --modality-parts 2 \
+  --modality-names morphology diffusion \
+  --use-image-domain-attention \
+  --use-triplet-loss \
+  --include-zygosities MZ DZ UNREL \
+  --gcn-channel-dims 64 32 16 --num-layers 3 \
+  --max-epochs 10 --batch-size 2 --n-splits 3 \
   --device mps
 ```
 
-**Outputs** (under `runs/hpo1/`): `best_config.json`, `optuna_trials.csv`, and (when visualisation backends are available) HTML/PNG diagnostics such as `optuna_optimization_history.png`. Point training at the best hyperparameters (manually or by merging `best_config.json` into your `TrainConfig` workflow).
+Use **`--batch-size 2`** on the synthetic cohort (BatchNorm requires more than one sample per batch). Replace `--device mps` with `--device cuda` on NVIDIA hardware.
 
-### Modality dominance atlas (post-training)
-
-**Dominance** maps the **argmax** over cross-modal **attention** to a supervoxel label NIfTI. You need a **run directory** with `config.json` and `fold_NN/best.pt`, the **cohort** `data-root`, and a **per-subject** SLIC label NIfTI (or auto-discovery under `data-root/derivatives/slic`—see the script’s help).
+Training logs can be inspected with:
 
 ```bash
-python scripts/generate_dominance_atlas.py \
-  --run-dir runs/your_experiment \
-  --fold 0 --subject-id sub-01234 \
-  --data-root /path/to/cohort \
-  --output-dir runs/your_experiment/dominance_atlas \
-  --device mps
+tensorboard --logdir model_trained/checkpoints/brainweb_synthetic
 ```
 
-### Classical Falconer baseline and saliency comparison
-
-**Per-node** Falconer h<sup>2</sup> on raw connectomes, **NIfTI** output, and optional scatter **vs.** stored **GNN saliency** (1D `numpy` per supervoxel, same order as graph nodes):
+Held-out inference after training:
 
 ```bash
-python scripts/baseline_heritability.py \
-  --cohort-root /path/to/cohort \
-  --slic-labels /path/to/reference_slic_labels.nii.gz \
-  --run-dir runs/falconer_baseline1 \
-  --phenotype row_mean \
-  --saliency-npy /path/to/per_node_saliency.npy
+python inference/inference.py \
+  --checkpoint model_trained/checkpoints/brainweb_synthetic/fold_00/best.pt \
+  --data-root synthetic_data/data/brainweb_synthetic/cohort
 ```
 
-**Outputs** default to `runs/falconer_baseline1/baseline_heritability/` (or a custom `--output-dir`): `baseline_falconer_atlas.nii.gz`, `baseline_falconer_h2.npy`, `run_manifest.json`, and `gnn_saliency_vs_falconer_h2.png` when saliency is provided. Add `--export-edges` for a large per–upper-triangle edge h<sup>2</sup> vector.
-
----
-
-## Main training (cross-validation)
-
-After cohort construction:
-
-```bash
-python scripts/train.py \
-  --data-root /path/to/cohort \
-  --output-dir runs/main_exp \
-  --n-splits 5 --max-epochs 60 --batch-size 8 \
-  --in-channels 100 --hidden-channels 64
-```
-
-`tensorboard` logs (when enabled in your run) can be pointed at the run’s **TensorBoard** subdirectories. For a self-contained pre-data smoke test, see `scripts/full_pipeline_test.py` and the **Tests** section above.
-
----
-
-## Citation and research context
-
-If you use this software or methods in a thesis, dissertation, grant, or paper, please acknowledge the code and the author’s affiliation, retain the [MIT](LICENSE) license notice where required, and add methodological references for **Falconer heritability**, **twin** study designs, and **graph neural networks** for brain connectivity as required by your venue (APA, Vancouver, *Nature*, *NeuroImage*, etc.).
-
-### Suggested software citation (author & institution)
-
-**Kosiasochukwu Uzoka** · **King’s College London (KCL)**, United Kingdom — *NeuroSpectral-GNN* (KCL **Project 65**).
-
-**APA-style (7th ed., software):**
-
-> Kosiasochukwu Uzoka (2026). *NeuroSpectral-GNN* (Version main) [Computer software]. GitHub. https://github.com/ucheuz/NeuroSpectral-GNN
-
-**BibTeX (software / @misc):**
-
-```bibtex
-@misc{mudiuzoka2026neurospectral,
-  author  = {Kosiasochukwu Uzoka},
-  title   = {{NeuroSpectral-GNN: Multimodal Siamese Graph Neural Networks
-             for Heritability of Brain Organization}},
-  year    = {2026},
-  url     = {https://github.com/ucheuz/NeuroSpectral-GNN},
-  note    = {KCL Project 65, King's College London, UK. MIT License.}
-}
-```
-
-*(Adapt `year` or `version` to match your commit tag or release if you publish a formal release on GitHub.)*
-
----
-
-## License
-
-This project is released under the **MIT License** — see [LICENSE](LICENSE) (Copyright © 2026 Kosiasochukwu).
-
----
-
-## Contact
-
-**KCL Project 65** — **Kosiasochukwu Uzoka**, **King’s College London (KCL), UK**. For collaboration or data-use questions, follow your institution’s and **TwinsUK** data-governance requirements. For **software bugs, features, and discussion**, open an issue on GitHub: [github.com/ucheuz/NeuroSpectral-GNN/issues](https://github.com/ucheuz/NeuroSpectral-GNN/issues).
+See **`inference/predict_example.ipynb`** for a worked example.
