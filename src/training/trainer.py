@@ -25,13 +25,19 @@ from src.analysis.heritability import (
     twin_separation_metrics,
 )
 from src.analysis.splits import family_stratified_kfold, summarise_splits
-from src.models import (
+from model.gnn_predictor import (
     ContrastiveLoss,
+    FalconerTripletLoss,
     HeritabilityAuxLoss,
     SiameseConfig,
     build_siamese_model,
 )
-from src.utils import TwinBrainDataset, get_device, set_seed, twin_collate
+from training_routine.datasets import (
+    TwinBrainDataset,
+    make_triplet_collate_fn,
+    twin_collate,
+)
+from training_routine.utils import get_device, set_seed
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +75,15 @@ class TrainConfig:
     # Loss
     contrastive_margin: float = 1.0
     contrastive_metric: str = "cosine"
+    use_triplet_loss: bool = False
+    triplet_margin: float = 0.5
+    falconer_loss_weight: float = 0.1
+    h2_prior_weight: float = 0.0
+    h2_prior_mask_path: Optional[Path] = None
+
+    # GCN channel scaling (P65 structural default: 256→128→64)
+    gcn_channel_dims: Optional[tuple[int, ...]] = None
+    use_image_domain_attention: bool = False
 
     # Heritability auxiliary loss (synthetic data only; set h^2_target to enable)
     heritability_aux_weight: float = 0.0
@@ -123,6 +138,7 @@ class TrainConfig:
             in_channels=self.in_channels,
             hidden_channels=self.hidden_channels,
             num_layers=self.num_layers,
+            gcn_channel_dims=self.gcn_channel_dims,
             dropout=self.dropout,
             use_edge_weight=self.use_edge_weight,
             pooling=self.pooling,  # type: ignore[arg-type]
@@ -131,6 +147,7 @@ class TrainConfig:
             normalize_embeddings=self.normalize_embeddings,
             modality_feature_dims=self.modality_feature_dims,
             use_cross_modal_attention=self.use_cross_modal_attention,
+            use_image_domain_attention=self.use_image_domain_attention,
             skip_graph_conv=self.skip_graph_conv,
             cross_modal_d_model=self.cross_modal_d_model,
             cross_modal_num_heads=self.cross_modal_num_heads,
@@ -143,6 +160,10 @@ class TrainConfig:
             prs_fusion=self.prs_fusion,  # type: ignore[arg-type]
             genetics_mlp_num_hidden_blocks=self.genetics_mlp_num_hidden_blocks,
             model_type=self.model_type,  # type: ignore[arg-type]
+            use_triplet_loss=self.use_triplet_loss,
+            triplet_margin=self.triplet_margin,
+            falconer_loss_weight=self.falconer_loss_weight,
+            h2_prior_weight=self.h2_prior_weight,
         )
 
 
@@ -201,30 +222,47 @@ def _run_train_epoch(
     grad_clip: float,
     aux_loss_fn: Optional[HeritabilityAuxLoss] = None,
     aux_weight: float = 0.0,
+    triplet_loss_fn: Optional[FalconerTripletLoss] = None,
 ) -> dict[str, float]:
     """Run one training epoch. Returns a dict of mean losses for logging."""
     model.train()
     total_contrastive = 0.0
+    total_triplet = 0.0
     total_aux = 0.0
     total_combined = 0.0
     n_batches = 0
     n_aux_valid = 0
     for batch in loader:
         batch = batch.to(device)
-        # Compute encoder embeddings once; both the contrastive (via projector)
-        # and the aux head (directly on encoder output) can share them.
         z_a_enc = model.encode(batch.data_a)
         z_b_enc = model.encode(batch.data_b)
         z_a_proj = model.project(z_a_enc)
         z_b_proj = model.project(z_b_enc)
 
         contrastive = loss_fn(z_a_proj, z_b_proj, batch.label)
+        triplet = z_a_enc.new_zeros(())
+        if triplet_loss_fn is not None and batch.data_neg is not None:
+            z_neg_enc = model.encode(batch.data_neg)
+            attn = None
+            if hasattr(model, "encode_modality_attention"):
+                attn = model.encode_modality_attention(batch.data_a)  # type: ignore[union-attr]
+            triplet, _ = triplet_loss_fn(
+                z_a_proj,
+                z_b_proj,
+                model.project(z_neg_enc),
+                batch.zygosities,
+                attention_weights=attn,
+            )
 
         aux = z_a_enc.new_zeros(())
         aux_is_valid = False
         if aux_loss_fn is not None and aux_weight > 0:
             aux, aux_is_valid = aux_loss_fn(z_a_enc, z_b_enc, batch.zygosities)
-        combined = contrastive + aux_weight * aux
+
+        if triplet_loss_fn is not None and batch.data_neg is not None:
+            combined = triplet + aux_weight * aux
+        else:
+            combined = contrastive + aux_weight * aux
 
         optim.zero_grad()
         combined.backward()
@@ -233,6 +271,7 @@ def _run_train_epoch(
         optim.step()
 
         total_contrastive += float(contrastive.detach().cpu())
+        total_triplet += float(triplet.detach().cpu())
         total_aux += float(aux.detach().cpu()) if aux_is_valid else 0.0
         total_combined += float(combined.detach().cpu())
         n_batches += 1
@@ -243,6 +282,7 @@ def _run_train_epoch(
     return {
         "loss": total_combined / denom,
         "loss_contrastive": total_contrastive / denom,
+        "loss_triplet": total_triplet / denom,
         "loss_aux": total_aux / aux_denom,
         "n_aux_valid": n_aux_valid,
         "n_batches": n_batches,
@@ -294,6 +334,9 @@ def train_single_fold(
     val_dataset,
     cfg: TrainConfig,
     device: torch.device,
+    *,
+    base_dataset: Optional[TwinBrainDataset] = None,
+    train_indices: Optional[list[int]] = None,
 ) -> FoldResult:
     fold_dir = cfg.output_dir / f"fold_{fold:02d}"
     fold_dir.mkdir(parents=True, exist_ok=True)
@@ -303,11 +346,17 @@ def train_single_fold(
         writer = SummaryWriter(log_dir=str(fold_dir / "tb"))
 
     # drop_last=True keeps BatchNorm stable when the last minibatch has size 1.
+    collate_fn = twin_collate
+    if cfg.use_triplet_loss and base_dataset is not None and train_indices is not None:
+        collate_fn = make_triplet_collate_fn(
+            base_dataset, train_indices, seed=cfg.seed + fold
+        )
+
     train_loader = DataLoader(
         train_dataset,
         batch_size=cfg.batch_size,
         shuffle=True,
-        collate_fn=twin_collate,
+        collate_fn=collate_fn,
         drop_last=True,
     )
     val_loader = DataLoader(
@@ -332,6 +381,25 @@ def train_single_fold(
             fold, cfg.heritability_aux_target, cfg.heritability_aux_weight,
         )
 
+    triplet_loss_fn: Optional[FalconerTripletLoss] = None
+    if cfg.use_triplet_loss:
+        h2_prior = None
+        if cfg.h2_prior_mask_path is not None and cfg.h2_prior_mask_path.is_file():
+            h2_prior = torch.from_numpy(
+                np.load(cfg.h2_prior_mask_path).astype(np.float32)
+            )
+        triplet_loss_fn = FalconerTripletLoss(
+            triplet_margin=cfg.triplet_margin,
+            falconer_weight=cfg.falconer_loss_weight,
+            metric=cfg.contrastive_metric,  # type: ignore[arg-type]
+            h2_prior_weight=cfg.h2_prior_weight,
+            h2_prior_mask=h2_prior,
+        ).to(device)
+        logger.info(
+            "[fold %d] Falconer triplet loss enabled (margin=%.3f, falconer_w=%.3f)",
+            fold, cfg.triplet_margin, cfg.falconer_loss_weight,
+        )
+
     optim = torch.optim.AdamW(
         model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay
     )
@@ -349,6 +417,7 @@ def train_single_fold(
             model, train_loader, loss_fn, optim, device, cfg.grad_clip,
             aux_loss_fn=aux_loss_fn,
             aux_weight=cfg.heritability_aux_weight,
+            triplet_loss_fn=triplet_loss_fn,
         )
         train_loss = train_stats["loss"]
         val_loss, val_metrics, z_a_val, z_b_val, zyg_val = _run_eval_epoch(
@@ -378,6 +447,9 @@ def train_single_fold(
             if aux_loss_fn is not None:
                 writer.add_scalar("loss/train_aux_h2",
                                   train_stats["loss_aux"], epoch)
+            if triplet_loss_fn is not None:
+                writer.add_scalar("loss/train_triplet",
+                                  train_stats["loss_triplet"], epoch)
             writer.add_scalar("loss/val", val_loss, epoch)
             writer.add_scalar("lr", sched.get_last_lr()[0], epoch)
             for k, v in val_metrics.items():
@@ -519,7 +591,15 @@ def run_cross_validation(cfg: TrainConfig) -> dict:
         )
         train_ds = Subset(base_dataset, tr_idx.tolist())
         val_ds = Subset(base_dataset, va_idx.tolist())
-        result = train_single_fold(fold_idx, train_ds, val_ds, cfg, device)
+        result = train_single_fold(
+            fold_idx,
+            train_ds,
+            val_ds,
+            cfg,
+            device,
+            base_dataset=base_dataset,
+            train_indices=tr_idx.tolist(),
+        )
         fold_results.append(result)
 
     # Cross-fold aggregation

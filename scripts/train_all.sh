@@ -1,28 +1,24 @@
 #!/usr/bin/env bash
-# Sequentially train the three P65 ablation variants for 100 epochs each.
+# P65 structural Desikan–Killiany pipeline: 100-epoch ablation sweep.
 #
-# Cluster example (RunAI):
+# Cluster example (RunAI / Slurm):
 #   runai submit --name neuro-gnn-100epochs \
 #     --image aicregistry:5000/kuzoka/neuro-gnn:v1 \
 #     --run-as-user --gpu 1 --volume /nfs:/nfs \
 #     --command -- bash /nfs/home/kuzoka/NeuroSpectral-GNN/scripts/train_all.sh
-#
-# Override defaults via environment variables, e.g.:
-#   DATA_ROOT=/nfs/home/kuzoka/NeuroSpectral-GNN/data/p65_quicktest/cohort_graph_only \
-#   DEVICE=cuda bash scripts/train_all.sh
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-DATA_ROOT="${DATA_ROOT:-${REPO_ROOT}/data/p65_quicktest/cohort_graph_only}"
-OUTPUT_DIR="${OUTPUT_DIR:-${REPO_ROOT}/runs/100epoch_ablation}"
+DATA_ROOT="${DATA_ROOT:-${REPO_ROOT}/data/p65_structural/cohort}"
+OUTPUT_DIR="${OUTPUT_DIR:-${REPO_ROOT}/runs/100epoch_structural}"
 MAX_EPOCHS="${MAX_EPOCHS:-100}"
 N_SPLITS="${N_SPLITS:-5}"
 BATCH_SIZE="${BATCH_SIZE:-8}"
-IN_CHANNELS="${IN_CHANNELS:-64}"
-MODALITY_PARTS="${MODALITY_PARTS:-4}"
+IN_CHANNELS="${IN_CHANNELS:-6}"
+MODALITY_PARTS="${MODALITY_PARTS:-2}"
 DEVICE="${DEVICE:-cuda}"
 SEED="${SEED:-42}"
 
@@ -48,6 +44,11 @@ for variant in "${VARIANTS[@]}"; do
     --model-variant "${variant}" \
     --modality-parts "${MODALITY_PARTS}" \
     --in-channels "${IN_CHANNELS}" \
+    --gcn-channel-dims 256 128 64 \
+    --num-layers 3 \
+    --use-triplet-loss \
+    --use-image-domain-attention \
+    --modality-names morphology diffusion \
     --max-epochs "${MAX_EPOCHS}" \
     --n-splits "${N_SPLITS}" \
     --batch-size "${BATCH_SIZE}" \

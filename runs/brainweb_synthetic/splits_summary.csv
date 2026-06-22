@@ -1,0 +1,4 @@
+fold,n_train,n_val,train_mz,train_dz,train_unrel,val_mz,val_dz,val_unrel
+0,20,12,3,3,14,2,2,8
+1,21,11,3,3,15,2,2,7
+2,23,9,4,4,15,1,1,7

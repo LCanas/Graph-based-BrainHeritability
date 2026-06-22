@@ -1,0 +1,37 @@
+{
+  "n_folds": 3,
+  "mean_h2": 0.33092397451400757,
+  "std_h2": 0.26134614563310415,
+  "mean_distance_gap": 0.16546198725700378,
+  "mean_auc": 0.8333333333333334,
+  "mean_pair_accuracy": 0.8333333333333334,
+  "per_fold": [
+    {
+      "fold": 0,
+      "best_epoch": 7,
+      "best_val_loss": 0.16756023466587067,
+      "h2": 0.3296136260032654,
+      "distance_gap": 0.1648068130016327,
+      "auc": 1.0,
+      "pair_accuracy": 0.75
+    },
+    {
+      "fold": 1,
+      "best_epoch": 8,
+      "best_val_loss": 0.23780528688803315,
+      "h2": 0.011498808860778809,
+      "distance_gap": 0.005749404430389404,
+      "auc": 0.5,
+      "pair_accuracy": 0.75
+    },
+    {
+      "fold": 2,
+      "best_epoch": 8,
+      "best_val_loss": 0.1341213084757328,
+      "h2": 0.6516594886779785,
+      "distance_gap": 0.32582974433898926,
+      "auc": 1.0,
+      "pair_accuracy": 1.0
+    }
+  ]
+}
