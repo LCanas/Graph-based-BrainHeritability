@@ -1,0 +1,68 @@
+{
+  "n_folds": 5,
+  "comorb_mode": "graph_integrated",
+  "mean_h2": 0.3399481970116428,
+  "std_h2": 0.19895182913881118,
+  "mean_distance_gap": 0.16997408270835876,
+  "mean_auc": 0.6036937709467952,
+  "mean_pair_accuracy": 0.6279701586838716,
+  "mean_zygosity_accuracy": 0.6236907973074773,
+  "mean_kinship_accuracy": 0.7127120579345378,
+  "per_fold": [
+    {
+      "fold": 0,
+      "best_epoch": 41,
+      "best_val_loss": 0.18059392082127365,
+      "h2": 0.3171628500734056,
+      "distance_gap": 0.1585814356803894,
+      "auc": 0.6277901785714286,
+      "pair_accuracy": 0.6818181818181818,
+      "zygosity_accuracy": 0.6363636363636364,
+      "kinship_accuracy": 0.7068965517241379
+    },
+    {
+      "fold": 1,
+      "best_epoch": 0,
+      "best_val_loss": 0.23496168066520948,
+      "h2": 0.4799662255145575,
+      "distance_gap": 0.23998311161994934,
+      "auc": 0.5771889400921659,
+      "pair_accuracy": 0.6091954022988506,
+      "zygosity_accuracy": 0.5402298850574713,
+      "kinship_accuracy": 0.698961937716263
+    },
+    {
+      "fold": 2,
+      "best_epoch": 46,
+      "best_val_loss": 0.12393061340683037,
+      "h2": 0.18286135782244628,
+      "distance_gap": 0.09143072366714478,
+      "auc": 0.6146627565982405,
+      "pair_accuracy": 0.6511627906976745,
+      "zygosity_accuracy": 0.6627906976744186,
+      "kinship_accuracy": 0.7395833333333334
+    },
+    {
+      "fold": 3,
+      "best_epoch": 2,
+      "best_val_loss": 0.18736881203949451,
+      "h2": 0.6358412875545338,
+      "distance_gap": 0.3179205656051636,
+      "auc": 0.6328445747800586,
+      "pair_accuracy": 0.627906976744186,
+      "zygosity_accuracy": 0.6395348837209303,
+      "kinship_accuracy": 0.7003484320557491
+    },
+    {
+      "fold": 4,
+      "best_epoch": 41,
+      "best_val_loss": 0.17279452675332627,
+      "h2": 0.0839092640932706,
+      "distance_gap": 0.04195457696914673,
+      "auc": 0.5659824046920822,
+      "pair_accuracy": 0.5697674418604651,
+      "zygosity_accuracy": 0.6395348837209303,
+      "kinship_accuracy": 0.7177700348432056
+    }
+  ]
+}

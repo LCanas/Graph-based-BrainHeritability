@@ -24,7 +24,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch import Tensor
-from torch_geometric.nn import GCNConv, global_add_pool, global_mean_pool
+from torch_geometric.nn import GCNConv, TopKPooling, global_add_pool, global_mean_pool
+from torch_geometric.utils import dropout_edge
+
+from model.region_aware_conv import RegionAwareConv
+from model.graph_modes import LearnableEdgeWeight, LineGraphEncoder
 
 import importlib
 
@@ -36,22 +40,38 @@ GeneticsEncoder = _genetics_mod.GeneticsEncoder
 # Deprecated name (use ``GeneticsEncoder``); kept for older imports.
 GeneticEncoder = GeneticsEncoder
 
-PoolingStrategy = Literal["mean", "add", "mean+add"]
-ModelTypeName = Literal["auto", "graph", "multimodal", "genetics_only", "fused"]
+PoolingStrategy = Literal["mean", "add", "mean+add", "topk"]
+ModelTypeName = Literal["auto", "graph", "multimodal", "genetics_only", "fused", "mlp"]
+ComorbModeName = Literal["off", "late_fusion", "graph_integrated"]
+
+
+def resolve_comorb_mode(cfg: "SiameseConfig") -> ComorbModeName:
+    """Resolve comorbidity mode; ``use_comorbidity_nodes`` maps to graph_integrated."""
+    mode = getattr(cfg, "comorb_mode", "off") or "off"
+    if getattr(cfg, "use_comorbidity_nodes", False) and mode == "off":
+        return "graph_integrated"
+    if mode == "graph_integrated":
+        return "graph_integrated"
+    if mode == "late_fusion":
+        return "late_fusion"
+    return "off"
 
 
 @dataclass
 class SiameseConfig:
     """Hyperparameters for the Siamese encoder + projection head."""
 
-    in_channels: int = 100  # 6 for DK structural (CT,SA,FA,MD,AD,RD); 100 for fMRI
+    in_channels: int = 100  # 2 for DK CT+SA; 6 for full structural; 100 for fMRI
     hidden_channels: int = 64  # fallback when gcn_channel_dims is None
     num_layers: int = 3
     gcn_channel_dims: Optional[tuple[int, ...]] = None  # default: repeat hidden_channels
     gcn_leaky_relu_slope: float = 0.2
     dropout: float = 0.2
     use_edge_weight: bool = True
-    pooling: PoolingStrategy = "mean+add"
+    pooling: PoolingStrategy = "topk"
+    topk_ratio: float = 0.5
+    num_communities: int = 4
+    use_region_aware_conv: bool = True
     projection_dim: int = 32
     projection_hidden: int = 64
     normalize_embeddings: bool = True
@@ -81,6 +101,40 @@ class SiameseConfig:
     triplet_margin: float = 0.5
     falconer_loss_weight: float = 0.1
     h2_prior_weight: float = 0.0  # weight for h² mask regularisation
+
+    # Demographic / covariate conditioning (default off — backward compatible)
+    use_covariate_conditioning: bool = False
+    conditioning_mode: Literal["concat", "ragconv_alpha"] = "concat"
+    conditioning_dim: int = 0
+
+    # Graph topology modes (mutually exclusive when enabled)
+    use_line_graph: bool = False
+    learnable_edges: bool = False
+    line_graph_hidden: int = 32
+    # Separate higher-order line-graph residual (covariance edge features).
+    # Independent of ``use_line_graph`` / ``--line-graph-mode``.
+    enable_higher_order_line_graph: bool = False
+
+    # Comorbidity ingestion: "off" | "late_fusion" | "graph_integrated"
+    # ``use_comorbidity_nodes=True`` is legacy alias for graph_integrated.
+    comorb_mode: Literal["off", "late_fusion", "graph_integrated"] = "off"
+    use_comorbidity_nodes: bool = False
+    # Clinical nodes are already present in serialized Data objects.  This
+    # enables heterogeneous projection without asking the dataset to append
+    # registry nodes a second time.
+    preintegrated_clinical_nodes: bool = False
+    comorbidity_hidden: int = 64
+    num_structural: int = DK_NUM_CORTICAL_REGIONS
+    comorbidity_dim: int = 10
+
+    # Dual-head multi-task classification (zygosity + kinship); default off.
+    use_multitask_heads: bool = False
+    weight_zygosity: float = 1.0
+    weight_kinship: float = 1.0
+    weight_graph_reg: float = 1.0
+
+    # Stochastic edge dropout (DropEdge); 0.0 = disabled.
+    dropedge_prob: float = 0.0
 
 
 def _resolve_gcn_dims(cfg: SiameseConfig) -> tuple[int, ...]:
@@ -181,6 +235,41 @@ class ModalityCrossAttentionBlock(nn.Module):
         return fused
 
 
+class HeterogeneousNodeEncoder(nn.Module):
+    """Project structural (2-D) and comorbidity scalar (1-D) nodes to a shared width."""
+
+    def __init__(self, hidden_channels: int, num_structural: int = DK_NUM_CORTICAL_REGIONS):
+        super().__init__()
+        self.num_structural = num_structural
+        self.struct_proj = nn.Linear(2, hidden_channels)
+        self.scalar_proj = nn.Linear(1, hidden_channels)
+
+    def forward(
+        self,
+        x: Tensor,
+        node_kind: Optional[Tensor] = None,
+        num_structural: Optional[int] = None,
+    ) -> Tensor:
+        n_struct = num_structural if num_structural is not None else self.num_structural
+        hidden = self.struct_proj.out_features
+        out = x.new_zeros(x.size(0), hidden)
+        if node_kind is not None:
+            struct_mask = node_kind == 0
+            comorb_mask = node_kind == 1
+        else:
+            idx = torch.arange(x.size(0), device=x.device)
+            struct_mask = idx < n_struct
+            comorb_mask = idx >= n_struct
+        if struct_mask.any():
+            out[struct_mask] = self.struct_proj(x[struct_mask])
+        if comorb_mask.any():
+            comorb_x = x[comorb_mask]
+            if comorb_x.size(1) > 1:
+                comorb_x = comorb_x[:, :1]
+            out[comorb_mask] = self.scalar_proj(comorb_x)
+        return out
+
+
 class BrainGNNEncoder(nn.Module):
     """Graph encoder: shared by both twins (weight sharing is the 'Siamese' part).
 
@@ -207,6 +296,22 @@ class BrainGNNEncoder(nn.Module):
     def __init__(self, cfg: SiameseConfig):
         super().__init__()
         self.cfg = cfg
+        if cfg.use_line_graph and cfg.learnable_edges:
+            raise ValueError("use_line_graph and learnable_edges are mutually exclusive")
+        if (
+            cfg.use_covariate_conditioning
+            and cfg.conditioning_mode == "ragconv_alpha"
+            and not cfg.use_region_aware_conv
+            and cfg.conditioning_dim > 0
+        ):
+            import logging
+            logging.getLogger(__name__).warning(
+                "conditioning_mode=ragconv_alpha requires Ra-GConv; using concat instead"
+            )
+            conditioning_mode = "concat"
+        else:
+            conditioning_mode = cfg.conditioning_mode
+        self._conditioning_mode = conditioning_mode
         self._modality_dims: tuple[int, ...] = _modality_dim_tuple(cfg)
         self._gcn_out_dims = _resolve_gcn_dims(cfg)
         self.modality_mha: Optional[ModalityCrossAttentionBlock] = None
@@ -233,11 +338,43 @@ class BrainGNNEncoder(nn.Module):
         else:
             gcn_in = cfg.in_channels
 
+        self.heterogeneous_encoder: Optional[HeterogeneousNodeEncoder] = None
+        if (
+            resolve_comorb_mode(cfg) == "graph_integrated"
+            or cfg.preintegrated_clinical_nodes
+        ):
+            self.heterogeneous_encoder = HeterogeneousNodeEncoder(
+                cfg.comorbidity_hidden,
+                num_structural=cfg.num_structural,
+            )
+            gcn_in = cfg.comorbidity_hidden
+
+        self._cov_dim = cfg.conditioning_dim if cfg.use_covariate_conditioning else 0
+        self._concat_cov = (
+            cfg.use_covariate_conditioning
+            and self._conditioning_mode == "concat"
+            and self._cov_dim > 0
+        )
+        self._ragconv_cov = (
+            cfg.use_covariate_conditioning
+            and self._conditioning_mode == "ragconv_alpha"
+            and self._cov_dim > 0
+        )
+        if self._concat_cov:
+            gcn_in = gcn_in + self._cov_dim
+
         self.convs = nn.ModuleList()
         self.norms = nn.ModuleList()
         self._gcn_in_channels = gcn_in
         self.skip_graph_conv: bool = bool(cfg.skip_graph_conv)
         slope = cfg.gcn_leaky_relu_slope
+
+        if cfg.in_channels > 2:
+            self.feature_standardizer: nn.Module = nn.BatchNorm1d(
+                num_features=cfg.in_channels, affine=False
+            )
+        else:
+            self.feature_standardizer = nn.Identity()
 
         if self.skip_graph_conv:
             stack: list[nn.Module] = []
@@ -255,25 +392,100 @@ class BrainGNNEncoder(nn.Module):
             self.node_mlp = None  # type: ignore[assignment]
             dims = [gcn_in] + list(self._gcn_out_dims)
             for i in range(cfg.num_layers):
-                self.convs.append(
-                    GCNConv(dims[i], dims[i + 1], add_self_loops=True, improved=False)
-                )
-                self.norms.append(nn.BatchNorm1d(dims[i + 1]))
+                out_ch = dims[i + 1]
+                if cfg.use_region_aware_conv:
+                    cov_ch = self._cov_dim if self._ragconv_cov else 0
+                    self.convs.append(
+                        RegionAwareConv(
+                            dims[i],
+                            out_ch,
+                            num_communities=cfg.num_communities,
+                            cov_channels=cov_ch,
+                        )
+                    )
+                else:
+                    self.convs.append(
+                        GCNConv(dims[i], out_ch, add_self_loops=True, improved=False)
+                    )
+                self.norms.append(nn.BatchNorm1d(out_ch))
 
         final_dim = self._gcn_out_dims[-1]
-        pooled_dim = final_dim * (2 if cfg.pooling == "mean+add" else 1)
+        if cfg.pooling == "topk":
+            pooled_dim = final_dim
+            self.topk_pool = TopKPooling(final_dim, ratio=cfg.topk_ratio)
+        else:
+            self.topk_pool = None
+            pooled_dim = final_dim * (2 if cfg.pooling == "mean+add" else 1)
         self.graph_embed_dim = pooled_dim
+        self.last_pool_scores: Optional[Tensor] = None
+        self.last_edge_weights: Optional[Tensor] = None
+        self.learnable_edge_gate: Optional[LearnableEdgeWeight] = None
+        if cfg.learnable_edges:
+            self.learnable_edge_gate = LearnableEdgeWeight(
+                gcn_in,
+                use_static_edge_attr=cfg.use_edge_weight,
+                support_virtual_edges=(
+                    resolve_comorb_mode(cfg) == "graph_integrated"
+                    or cfg.preintegrated_clinical_nodes
+                ),
+            )
+        self.line_graph_encoder: Optional[LineGraphEncoder] = None
+        if cfg.use_line_graph and not self.skip_graph_conv:
+            self.line_graph_encoder = LineGraphEncoder(
+                self._gcn_out_dims[-1],
+                cfg.line_graph_hidden,
+                self._gcn_out_dims[-1],
+            )
+        self.higher_order_line_graph_encoder = None
+        if cfg.enable_higher_order_line_graph and not self.skip_graph_conv:
+            from src.utils.graph_line_transform import HigherOrderLineGraphEncoder
+
+            self.higher_order_line_graph_encoder = HigherOrderLineGraphEncoder(
+                self._gcn_out_dims[-1],
+                cfg.line_graph_hidden,
+                self._gcn_out_dims[-1],
+            )
         if self.skip_graph_conv and cfg.num_layers < 1:
             raise ValueError("skip_graph_conv=True requires num_layers >= 1")
 
-    def _pool(self, x: Tensor, batch: Tensor) -> Tensor:
+    def _pool(
+        self,
+        x: Tensor,
+        edge_index: Tensor,
+        batch: Tensor,
+        edge_weight: Optional[Tensor] = None,
+        *,
+        return_pool_scores: bool = False,
+    ) -> Union[Tensor, tuple[Tensor, Tensor]]:
+        if self.cfg.pooling == "topk":
+            if self.topk_pool is None:
+                raise RuntimeError("topk_pool is not initialized")
+            n_nodes = x.size(0)
+            x, edge_index, edge_weight, batch, perm, score = self.topk_pool(
+                x,
+                edge_index,
+                edge_attr=edge_weight,
+                batch=batch,
+            )
+            score_norm = (score - score.mean()) / (score.std() + 1e-6)
+            self.last_pool_scores = score_norm.detach()
+            out = global_mean_pool(x, batch)
+            if return_pool_scores:
+                full_scores = score.new_zeros(n_nodes)
+                full_scores[perm] = score_norm
+                return out, full_scores
+            return out
         if self.cfg.pooling == "mean":
-            return global_mean_pool(x, batch)
-        if self.cfg.pooling == "add":
-            return global_add_pool(x, batch)
-        if self.cfg.pooling == "mean+add":
-            return torch.cat([global_mean_pool(x, batch), global_add_pool(x, batch)], dim=-1)
-        raise ValueError(f"Unknown pooling: {self.cfg.pooling!r}")
+            out = global_mean_pool(x, batch)
+        elif self.cfg.pooling == "add":
+            out = global_add_pool(x, batch)
+        elif self.cfg.pooling == "mean+add":
+            out = torch.cat([global_mean_pool(x, batch), global_add_pool(x, batch)], dim=-1)
+        else:
+            raise ValueError(f"Unknown pooling: {self.cfg.pooling!r}")
+        if return_pool_scores:
+            return out, x.new_zeros(x.size(0))
+        return out
 
     @staticmethod
     def _collate_image_volumes(volumes: Tensor, n_mod: int, batch: Tensor) -> Tensor:
@@ -309,6 +521,20 @@ class BrainGNNEncoder(nn.Module):
             return labels.view(n_graphs, chunk, labels.shape[1], labels.shape[2])
         return labels.unsqueeze(0)
 
+    def _broadcast_covariates(
+        self,
+        covariates: Optional[Tensor],
+        batch: Tensor,
+        n_nodes: int,
+    ) -> Optional[Tensor]:
+        if covariates is None or self._cov_dim <= 0:
+            return None
+        if covariates.dim() == 1:
+            covariates = covariates.unsqueeze(0)
+        if covariates.size(0) == 1 and batch.max().item() > 0:
+            covariates = covariates.expand(int(batch.max().item()) + 1, -1)
+        return covariates[batch]
+
     def forward(
         self,
         x: Tensor,
@@ -317,9 +543,14 @@ class BrainGNNEncoder(nn.Module):
         batch: Optional[Tensor] = None,
         return_modality_attn: bool = False,
         return_node_features: bool = False,
+        return_pool_scores: bool = False,
         image_volumes: Optional[Tensor] = None,
         dk_label_volume: Optional[Tensor] = None,
         dk_label_ids: Optional[Sequence[int]] = None,
+        covariates: Optional[Tensor] = None,
+        edge_type: Optional[Tensor] = None,
+        node_kind: Optional[Tensor] = None,
+        num_structural: Optional[int] = None,
     ) -> Union[
         Tensor,
         tuple[Tensor, Tensor],
@@ -327,6 +558,13 @@ class BrainGNNEncoder(nn.Module):
     ]:
         if batch is None:
             batch = x.new_zeros(x.size(0), dtype=torch.long)
+
+        if self.heterogeneous_encoder is not None:
+            x = self.heterogeneous_encoder(
+                x,
+                node_kind=node_kind,
+                num_structural=num_structural,
+            )
 
         mod_attn: Optional[Tensor] = None
         if self.image_mha is not None and image_volumes is not None:
@@ -348,26 +586,87 @@ class BrainGNNEncoder(nn.Module):
                 x, mod_attn = self.modality_mha(x, return_attn=True)  # type: ignore[assignment]
             else:
                 x = self.modality_mha(x, return_attn=False)  # type: ignore[assignment]
-        elif x.size(1) != self._gcn_in_channels:
+        elif self.heterogeneous_encoder is None and x.size(1) != self.cfg.in_channels:
             raise ValueError(
-                f"Node features have {x.size(1)} channels; encoder expects {self._gcn_in_channels}"
+                f"Node features have {x.size(1)} channels; encoder expects {self.cfg.in_channels}"
             )
 
+        if (
+            self.cfg.in_channels > 2
+            and self.modality_mha is None
+            and self.image_mha is None
+        ):
+            x = self.feature_standardizer(x)
+
+        cov_nodes = self._broadcast_covariates(covariates, batch, x.size(0))
+        x_gcn = x
+        if self._concat_cov and cov_nodes is not None:
+            x_gcn = torch.cat([x, cov_nodes], dim=-1)
+
         ew: Optional[Tensor]
-        if self.cfg.use_edge_weight and edge_weight is not None:
+        if self.learnable_edge_gate is not None:
+            ew = self.learnable_edge_gate(
+                x_gcn,
+                edge_index,
+                edge_weight,
+                edge_type=edge_type,
+            )
+            self.last_edge_weights = self.learnable_edge_gate.last_edge_weights
+        elif self.cfg.use_edge_weight and edge_weight is not None:
             ew = edge_weight.abs()
+            self.last_edge_weights = ew.detach() if ew is not None else None
         else:
             ew = None
+            self.last_edge_weights = None
+        # Stochastic DropEdge — train only; keep full topology at eval time.
+        if self.training and float(getattr(self.cfg, "dropedge_prob", 0.0) or 0.0) > 0:
+            edge_index, edge_mask = dropout_edge(
+                edge_index,
+                p=float(self.cfg.dropedge_prob),
+                training=self.training,
+            )
+            if ew is not None:
+                ew = ew[edge_mask]
         if self.skip_graph_conv:
-            x = self.node_mlp(x)  # type: ignore[operator]
+            x_out = self.node_mlp(x_gcn)  # type: ignore[operator]
         else:
             slope = self.cfg.gcn_leaky_relu_slope
+            x_out = x_gcn
             for conv, norm in zip(self.convs, self.norms):
-                x = conv(x, edge_index, edge_weight=ew)
-                x = norm(x)
-                x = F.leaky_relu(x, negative_slope=slope)
-                x = F.dropout(x, p=self.cfg.dropout, training=self.training)
-        out = self._pool(x, batch)
+                if isinstance(conv, RegionAwareConv):
+                    x_out = conv(
+                        x_out,
+                        edge_index,
+                        edge_weight=ew,
+                        cov=cov_nodes if self._ragconv_cov else None,
+                    )
+                else:
+                    x_out = conv(x_out, edge_index, edge_weight=ew)
+                x_out = norm(x_out)
+                x_out = F.leaky_relu(x_out, negative_slope=slope)
+                x_out = F.dropout(x_out, p=self.cfg.dropout, training=self.training)
+            if self.line_graph_encoder is not None:
+                x_out = x_out + self.line_graph_encoder(x_out, edge_index, batch)
+            if self.higher_order_line_graph_encoder is not None:
+                x_out = x_out + self.higher_order_line_graph_encoder(
+                    x_out, edge_index, batch
+                )
+        x = x_out
+        pool_scores: Optional[Tensor] = None
+        if self.cfg.pooling == "topk" and return_pool_scores:
+            out, pool_scores = self._pool(
+                x, edge_index, batch, ew, return_pool_scores=True
+            )
+        else:
+            out = self._pool(x, edge_index, batch, ew)
+        if return_node_features and return_modality_attn and return_pool_scores:
+            return out, x, mod_attn, pool_scores  # type: ignore[misc]
+        if return_node_features and return_pool_scores:
+            return out, x, pool_scores  # type: ignore[misc]
+        if return_modality_attn and return_pool_scores:
+            return out, mod_attn, pool_scores  # type: ignore[return-value]
+        if return_pool_scores:
+            return out, pool_scores  # type: ignore[return-value]
         if return_node_features and return_modality_attn:
             return out, x, mod_attn  # type: ignore[misc]
         if return_node_features:
@@ -414,6 +713,144 @@ class ProjectionHead(nn.Module):
         return self.net(x)
 
 
+class DualTaskHeads(nn.Module):
+    """Independent zygosity + kinship linear heads over the fused embedding.
+
+    Head A — Monozygotic (1) vs Dizygotic (0)
+    Head B — Real twin lineage (1) vs shuffled UNREL control (0)
+
+    Softmax is applied for probabilities; CrossEntropy expects raw logits.
+    """
+
+    def __init__(self, fused_dim: int):
+        super().__init__()
+        self.zygosity_head = nn.Linear(fused_dim, 2)
+        self.kinship_head = nn.Linear(fused_dim, 2)
+
+    def forward(self, z: Tensor) -> tuple[Tensor, Tensor]:
+        return self.zygosity_head(z), self.kinship_head(z)
+
+    def predict_proba(self, z: Tensor) -> tuple[Tensor, Tensor]:
+        z_logits, k_logits = self.forward(z)
+        return F.softmax(z_logits, dim=-1), F.softmax(k_logits, dim=-1)
+
+
+class MultiTaskClassificationLoss(nn.Module):
+    r"""Joint multi-task CE/Focal + optional graph-regularisation term:
+
+        L = γ₁ L_zygosity + γ₂ L_kinship + λ L_graph_reg
+
+    Zygosity focal uses per-class α_t with label convention DZ=0, MZ=1:
+
+        α_t = focal_alpha * [focal_alpha_dz, focal_alpha_mz][y]
+
+    Kinship keeps the scalar ``focal_alpha`` only.
+    """
+
+    def __init__(
+        self,
+        weight_zygosity: float = 1.0,
+        weight_kinship: float = 1.0,
+        weight_graph_reg: float = 1.0,
+        *,
+        use_focal_loss: bool = False,
+        focal_gamma: float = 2.0,
+        focal_alpha: float = 1.0,
+        focal_alpha_mz: float = 1.0,
+        focal_alpha_dz: float = 1.0,
+    ):
+        super().__init__()
+        self.weight_zygosity = float(weight_zygosity)
+        self.weight_kinship = float(weight_kinship)
+        self.weight_graph_reg = float(weight_graph_reg)
+        self.use_focal_loss = bool(use_focal_loss)
+        self.focal_gamma = float(focal_gamma)
+        self.focal_alpha = float(focal_alpha)
+        self.focal_alpha_mz = float(focal_alpha_mz)
+        self.focal_alpha_dz = float(focal_alpha_dz)
+        self.ce = nn.CrossEntropyLoss(reduction="mean")
+        # Class index: 0=DZ, 1=MZ (see zygosity_class_label).
+        self.register_buffer(
+            "zygosity_class_alpha",
+            torch.tensor(
+                [self.focal_alpha_dz, self.focal_alpha_mz], dtype=torch.float32
+            ),
+        )
+
+    def _classification_loss(
+        self,
+        logits: Tensor,
+        targets: Tensor,
+        *,
+        per_class_alpha: Optional[Tensor] = None,
+    ) -> Tensor:
+        tgt_long = targets.long()
+        if not self.use_focal_loss:
+            if per_class_alpha is None:
+                return self.ce(logits, tgt_long)
+            return F.cross_entropy(
+                logits,
+                tgt_long,
+                weight=per_class_alpha.to(device=logits.device, dtype=logits.dtype),
+            )
+        log_probs = F.log_softmax(logits, dim=-1)
+        probs = log_probs.exp()
+        tgt = tgt_long.view(-1, 1)
+        log_pt = log_probs.gather(1, tgt).squeeze(1)
+        pt = probs.gather(1, tgt).squeeze(1).clamp(min=1e-8, max=1.0)
+        if per_class_alpha is None:
+            alpha_t = self.focal_alpha
+        else:
+            alpha_t = self.focal_alpha * per_class_alpha.to(
+                device=logits.device, dtype=logits.dtype
+            )[tgt_long]
+        loss = -alpha_t * ((1.0 - pt) ** self.focal_gamma) * log_pt
+        return loss.mean()
+
+    def forward(
+        self,
+        zyg_logits: Tensor,
+        kin_logits: Tensor,
+        zyg_labels: Tensor,
+        kin_labels: Tensor,
+        graph_reg: Optional[Tensor] = None,
+    ) -> tuple[Tensor, dict[str, float]]:
+        # Ignore labels < 0 (e.g. UNREL has no zygosity class).
+        zyg_mask = zyg_labels >= 0
+        if zyg_mask.any():
+            loss_zyg = self._classification_loss(
+                zyg_logits[zyg_mask],
+                zyg_labels[zyg_mask],
+                per_class_alpha=self.zygosity_class_alpha,
+            )
+        else:
+            loss_zyg = zyg_logits.new_zeros(())
+
+        kin_mask = kin_labels >= 0
+        if kin_mask.any():
+            # Kinship: scalar focal_alpha only (no MZ/DZ asymmetry).
+            loss_kin = self._classification_loss(
+                kin_logits[kin_mask], kin_labels[kin_mask]
+            )
+        else:
+            loss_kin = kin_logits.new_zeros(())
+
+        if graph_reg is None:
+            graph_reg = zyg_logits.new_zeros(())
+        total = (
+            self.weight_zygosity * loss_zyg
+            + self.weight_kinship * loss_kin
+            + self.weight_graph_reg * graph_reg
+        )
+        stats = {
+            "loss_zygosity": float(loss_zyg.detach().cpu()),
+            "loss_kinship": float(loss_kin.detach().cpu()),
+            "loss_graph_reg": float(graph_reg.detach().cpu()),
+            "loss_multitask": float(total.detach().cpu()),
+        }
+        return total, stats
+
+
 class SiameseBrainNet(nn.Module):
     """Twin Siamese wrapper: encodes Twin A and Twin B with shared weights.
 
@@ -434,10 +871,34 @@ class SiameseBrainNet(nn.Module):
         super().__init__()
         self.cfg = cfg
         self.encoder = BrainGNNEncoder(cfg)
+        self._comorb_mode = resolve_comorb_mode(cfg)
+        graph_dim = self.encoder.graph_embed_dim
+        if self._comorb_mode == "late_fusion":
+            self.fused_dim = graph_dim + int(cfg.comorbidity_dim)
+        else:
+            self.fused_dim = graph_dim
         self.projector = ProjectionHead(
-            self.encoder.graph_embed_dim,
+            self.fused_dim,
             cfg.projection_hidden,
             cfg.projection_dim,
+        )
+        self.dual_heads: Optional[DualTaskHeads] = None
+        if cfg.use_multitask_heads:
+            self.dual_heads = DualTaskHeads(self.fused_dim)
+        # Optional experimental extensions (attached only when corresponding
+        # TrainConfig flags are True; see train_single_fold wiring).
+        self.gmae = None
+        self.cross_attention_bridge = None
+        # Fuses |z_a-z_b| with |cross_a-cross_b| into DualTaskHeads input dim.
+        self.pair_fusion: Optional[nn.Module] = None
+
+    def attach_cross_attention_pair_fusion(self) -> None:
+        """Build MLP that mixes graph discordance with cross-modal discordance."""
+        d = self.fused_dim
+        self.pair_fusion = nn.Sequential(
+            nn.Linear(2 * d, d),
+            nn.ReLU(inplace=True),
+            nn.Linear(d, d),
         )
 
     @staticmethod
@@ -448,12 +909,26 @@ class SiameseBrainNet(nn.Module):
         Tensor,
         Optional[Tensor],
         Optional[Tensor],
+        Optional[Tensor],
+        Optional[Tensor],
+        Optional[Tensor],
+        Optional[int],
     ]:
         edge_weight = getattr(data, "edge_attr", None)
         if edge_weight is not None and edge_weight.dim() > 1:
             edge_weight = edge_weight.view(-1)
         image_volumes = getattr(data, "image_volumes", None)
         dk_label = getattr(data, "dk_label_volume", None)
+        covariates = getattr(data, "covariates", None)
+        if covariates is not None and covariates.dim() == 1:
+            covariates = covariates.unsqueeze(0)
+        edge_type = getattr(data, "edge_type", None)
+        node_kind = getattr(data, "node_kind", None)
+        num_structural = getattr(data, "num_structural", None)
+        if num_structural is not None:
+            from src.preprocessing.comorbidity_graph import scalar_graph_int_attr
+
+            num_structural = scalar_graph_int_attr(num_structural)
         return (
             data.x,
             data.edge_index,
@@ -461,10 +936,36 @@ class SiameseBrainNet(nn.Module):
             getattr(data, "batch", None),
             image_volumes,
             dk_label,
+            covariates,
+            edge_type,
+            node_kind,
+            num_structural,
         )
 
-    def _encode_graph(self, data) -> Tensor:
-        x, edge_index, edge_weight, batch, image_volumes, dk_label = self._extract(data)
+    @staticmethod
+    def _extract_x_comorb(data) -> Optional[Tensor]:
+        """Return ``[B, 10]`` comorbidity vector if present on the Data/Batch."""
+        x_comorb = getattr(data, "x_comorb", None)
+        if x_comorb is None:
+            return None
+        if x_comorb.dim() == 1:
+            x_comorb = x_comorb.view(1, -1)
+        return x_comorb
+
+    def _encode_graph(self, data, covariates: Optional[Tensor] = None) -> Tensor:
+        (
+            x,
+            edge_index,
+            edge_weight,
+            batch,
+            image_volumes,
+            dk_label,
+            data_cov,
+            edge_type,
+            node_kind,
+            num_structural,
+        ) = self._extract(data)
+        cov = covariates if covariates is not None else data_cov
         from src.preprocessing.desikan_atlas import DK_LABEL_IDS
 
         z = self.encoder(
@@ -475,15 +976,64 @@ class SiameseBrainNet(nn.Module):
             image_volumes=image_volumes,
             dk_label_volume=dk_label,
             dk_label_ids=list(DK_LABEL_IDS),
+            covariates=cov,
+            edge_type=edge_type,
+            node_kind=node_kind,
+            num_structural=num_structural,
         )
         return z
 
-    def encode(self, data) -> Tensor:
+    def _late_fuse(self, z_brain: Tensor, data) -> Tensor:
+        """Concat graph embedding with 10-D clinical vector → 64+10=74."""
+        if self._comorb_mode != "late_fusion":
+            return z_brain
+        x_comorb = self._extract_x_comorb(data)
+        if x_comorb is None:
+            # Defensive zero-pad so shape stays consistent if a subject lacks registry.
+            pad = z_brain.new_zeros(z_brain.size(0), self.cfg.comorbidity_dim)
+            return torch.cat([z_brain, pad], dim=-1)
+        if x_comorb.size(0) != z_brain.size(0):
+            if x_comorb.size(0) == 1:
+                x_comorb = x_comorb.expand(z_brain.size(0), -1)
+            else:
+                raise ValueError(
+                    f"x_comorb batch {x_comorb.size(0)} != z_brain batch {z_brain.size(0)}"
+                )
+        return torch.cat([z_brain, x_comorb.to(dtype=z_brain.dtype, device=z_brain.device)], dim=-1)
+
+    def encode(self, data, covariates: Optional[Tensor] = None) -> Tensor:
         """Compute the encoder embedding (no projection). For downstream analysis."""
-        z = self._encode_graph(data)
+        z = self._encode_graph(data, covariates=covariates)
+        z = self._late_fuse(z, data)
         if self.cfg.normalize_embeddings:
             z = F.normalize(z, dim=-1, eps=1e-8)
         return z
+
+    def classify_pair(
+        self,
+        z_a: Tensor,
+        z_b: Tensor,
+        *,
+        cross_a: Optional[Tensor] = None,
+        cross_b: Optional[Tensor] = None,
+    ) -> tuple[Optional[Tensor], Optional[Tensor]]:
+        """Dual-head logits from pair discordance ``|z_a - z_b|`` (fused_dim).
+
+        When ``cross_a`` / ``cross_b`` (cross-attention fused vectors) and
+        ``pair_fusion`` are present, mixes graph and cross-modal discordance
+        before the heads. With both absent, behaviour matches the baseline.
+        """
+        if self.dual_heads is None:
+            return None, None
+        z_pair = (z_a - z_b).abs()
+        if (
+            cross_a is not None
+            and cross_b is not None
+            and self.pair_fusion is not None
+        ):
+            c_pair = (cross_a - cross_b).abs()
+            z_pair = self.pair_fusion(torch.cat([z_pair, c_pair], dim=-1))
+        return self.dual_heads(z_pair)
 
     def encode_modality_attention(self, data) -> Optional[Tensor]:
         """Cross-modal attention weights (image-domain or node-tabular), or ``None``."""
@@ -492,7 +1042,9 @@ class SiameseBrainNet(nn.Module):
             return None
         if enc.modality_mha is None and enc.image_mha is None:
             return None
-        x, edge_index, edge_weight, batch, image_volumes, dk_label = self._extract(data)
+        x, edge_index, edge_weight, batch, image_volumes, dk_label, _cov, edge_type, node_kind, num_structural = (
+            self._extract(data)
+        )
         from src.preprocessing.desikan_atlas import DK_LABEL_IDS
 
         out = enc(
@@ -504,6 +1056,10 @@ class SiameseBrainNet(nn.Module):
             image_volumes=image_volumes,
             dk_label_volume=dk_label,
             dk_label_ids=list(DK_LABEL_IDS),
+            covariates=_cov,
+            edge_type=edge_type,
+            node_kind=node_kind,
+            num_structural=num_structural,
         )
         if isinstance(out, tuple) and len(out) == 2:
             attn = out[1]
@@ -634,13 +1190,29 @@ class MultimodalSiameseBrainNet(SiameseBrainNet):
         else:
             raise ValueError(f"Unknown prs_fusion: {cfg.prs_fusion}")
 
+        if resolve_comorb_mode(cfg) == "late_fusion":
+            fused_dim = fused_dim + int(cfg.comorbidity_dim)
+
         self.fused_dim = fused_dim
         self.projector = ProjectionHead(
             fused_dim, cfg.projection_hidden, cfg.projection_dim
         )
+        if cfg.use_multitask_heads:
+            self.dual_heads = DualTaskHeads(fused_dim)
 
     def encode(self, data) -> Tensor:  # type: ignore[override]
-        x, edge_index, edge_weight, batch, image_volumes, dk_label = self._extract(data)
+        (
+            x,
+            edge_index,
+            edge_weight,
+            batch,
+            image_volumes,
+            dk_label,
+            cov,
+            edge_type,
+            node_kind,
+            num_structural,
+        ) = self._extract(data)
         from src.preprocessing.desikan_atlas import DK_LABEL_IDS
 
         z_graph = self.encoder(
@@ -651,6 +1223,10 @@ class MultimodalSiameseBrainNet(SiameseBrainNet):
             image_volumes=image_volumes,
             dk_label_volume=dk_label,
             dk_label_ids=list(DK_LABEL_IDS),
+            covariates=cov,
+            edge_type=edge_type,
+            node_kind=node_kind,
+            num_structural=num_structural,
         )
         prs = getattr(data, "prs", None)
         if prs is None:
@@ -665,14 +1241,19 @@ class MultimodalSiameseBrainNet(SiameseBrainNet):
             z = torch.cat([z_graph, z_prs], dim=-1)
         else:
             z = self.fusion(z_graph, z_prs)
+        z = self._late_fuse(z, data) if self._comorb_mode == "late_fusion" else z
         if self.cfg.normalize_embeddings:
             z = F.normalize(z, dim=-1, eps=1e-8)
         return z
 
 
 def build_siamese_model(cfg: SiameseConfig) -> nn.Module:
-    """Factory: graph, multimodal (GNN+PRS), or genetics-only (PRS ablation)."""
+    """Factory: graph, multimodal (GNN+PRS), genetics-only, or multimodal MLP."""
     kind = _resolve_siamese_model_type(cfg)
+    if kind == "mlp":
+        from model.mlp_predictor import SiameseMultimodalMLP
+
+        return SiameseMultimodalMLP(cfg)
     if kind == "genetics_only":
         return GeneticsOnlySiameseNet(cfg)
     if kind == "multimodal":
@@ -800,9 +1381,13 @@ class FalconerTripletLoss(nn.Module):
         h2_prior_mask: Optional[Tensor] = None,
         clamp_h2: bool = True,
         eps: float = 1e-8,
+        triplet_margin_dz: float = 0.3,
+        triplet_margin_unrel: float = 0.7,
     ):
         super().__init__()
         self.triplet_margin = triplet_margin
+        self.triplet_margin_dz = float(triplet_margin_dz)
+        self.triplet_margin_unrel = float(triplet_margin_unrel)
         self.falconer_weight = falconer_weight
         self.metric = metric
         self.h2_prior_weight = h2_prior_weight
@@ -868,7 +1453,20 @@ class FalconerTripletLoss(nn.Module):
     ) -> tuple[Tensor, dict[str, float]]:
         d_pos = self._distance(z_a, z_b)
         d_neg = self._distance(z_a, z_neg)
-        triplet = F.relu(d_pos - d_neg + self.triplet_margin).mean()
+        # Adaptive margin by positive-pair zygosity (negatives are UNREL outsiders).
+        margins = torch.tensor(
+            [
+                self.triplet_margin_dz
+                if z == "DZ"
+                else self.triplet_margin_unrel
+                if z == "MZ"
+                else self.triplet_margin
+                for z in zygosities
+            ],
+            device=z_a.device,
+            dtype=d_pos.dtype,
+        )
+        triplet = F.relu(d_pos - d_neg + margins).mean()
 
         falconer, fal_valid = self._falconer_term(z_a, z_b, zygosities)
         prior = self._prior_term(attention_weights, z_a.device)
@@ -892,6 +1490,20 @@ class TwinBatch:
     family_ids: list[str] = field(default_factory=list)
     zygosities: list[str] = field(default_factory=list)
     data_neg: Optional[object] = None  # unrelated negative outsider graphs
+    covariates_a: Optional[Tensor] = None
+    covariates_b: Optional[Tensor] = None
+    covariates_neg: Optional[Tensor] = None
+    # Dual-head multi-task targets (optional; -1 = ignore)
+    zygosity_label: Optional[Tensor] = None  # MZ=1, DZ=0
+    kinship_label: Optional[Tensor] = None  # real twin=1, UNREL=0
+    # Cross-attention dual-modality tokens (optional; None when flag off)
+    struct_tokens: Optional[Tensor] = None  # Twin A [B, 68, Fs]
+    tract_tokens: Optional[Tensor] = None  # Twin A [B, 48, Ft]
+    struct_tokens_b: Optional[Tensor] = None  # Twin B [B, 68, Fs]
+    tract_tokens_b: Optional[Tensor] = None  # Twin B [B, 48, Ft]
+    # Triplet negative outsider tokens (optional; MLP / dual-modality)
+    struct_tokens_neg: Optional[Tensor] = None
+    tract_tokens_neg: Optional[Tensor] = None
 
     def to(self, device: torch.device) -> "TwinBatch":
         neg = self.data_neg.to(device) if self.data_neg is not None else None
@@ -902,6 +1514,47 @@ class TwinBatch:
             family_ids=self.family_ids,
             zygosities=self.zygosities,
             data_neg=neg,
+            covariates_a=(
+                self.covariates_a.to(device) if self.covariates_a is not None else None
+            ),
+            covariates_b=(
+                self.covariates_b.to(device) if self.covariates_b is not None else None
+            ),
+            covariates_neg=(
+                self.covariates_neg.to(device) if self.covariates_neg is not None else None
+            ),
+            zygosity_label=(
+                self.zygosity_label.to(device) if self.zygosity_label is not None else None
+            ),
+            kinship_label=(
+                self.kinship_label.to(device) if self.kinship_label is not None else None
+            ),
+            struct_tokens=(
+                self.struct_tokens.to(device) if self.struct_tokens is not None else None
+            ),
+            tract_tokens=(
+                self.tract_tokens.to(device) if self.tract_tokens is not None else None
+            ),
+            struct_tokens_b=(
+                self.struct_tokens_b.to(device)
+                if self.struct_tokens_b is not None
+                else None
+            ),
+            tract_tokens_b=(
+                self.tract_tokens_b.to(device)
+                if self.tract_tokens_b is not None
+                else None
+            ),
+            struct_tokens_neg=(
+                self.struct_tokens_neg.to(device)
+                if self.struct_tokens_neg is not None
+                else None
+            ),
+            tract_tokens_neg=(
+                self.tract_tokens_neg.to(device)
+                if self.tract_tokens_neg is not None
+                else None
+            ),
         )
 
 
@@ -912,18 +1565,22 @@ __all__ = [
     "BrainGNN",
     "BrainGNNEncoder",
     "ContrastiveLoss",
+    "DualTaskHeads",
     "FalconerTripletLoss",
     "GatedFusion",
     "GeneticEncoder",
     "GeneticsEncoder",
     "GeneticsOnlySiameseNet",
     "HeritabilityAuxLoss",
+    "HeterogeneousNodeEncoder",
     "ImageDomainCrossModalBlock",
     "ModalityCrossAttentionBlock",
+    "MultiTaskClassificationLoss",
     "MultimodalSiameseBrainNet",
     "ProjectionHead",
     "SiameseBrainNet",
     "SiameseConfig",
     "TwinBatch",
     "build_siamese_model",
+    "resolve_comorb_mode",
 ]

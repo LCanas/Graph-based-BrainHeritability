@@ -1,0 +1,1987 @@
+{
+  "attribution_scope": "held_out_val_pairs_only",
+  "structural_nodes_only": true,
+  "n_structural": 68,
+  "comorb_mode": "graph_integrated",
+  "checkpoints_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+  "data_root": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/structural/twinsuk_cohort_ct_sa",
+  "pairs_csv": "pairs_valid.csv",
+  "template_atlas": "/scratch/users/k22030155/TwinsUK_T1/000021_neuro1-brain/BrainUKBB_000021_neuro1-brain_20260313-215451/FreeSurfer_mri/000021_neuro1-brain_aparc+aseg.mgz",
+  "space": "native_subject_aparc+aseg",
+  "ig_steps": 64,
+  "pooling": "topk",
+  "checkpoint_kind": "heritability",
+  "nan_sanitized": {
+    "pool_scores": 0,
+    "ig_l2": 0
+  },
+  "zygosity_filter": "MZ",
+  "n_observations": 554,
+  "n_folds": 5,
+  "regions": [
+    {
+      "index": 0,
+      "name": "ctx-lh-bankssts",
+      "fs_label_id": 1001,
+      "H": 0.2649799883365631,
+      "s_bar": -0.12687332928180695,
+      "g_bar": 0.0013536707265302539
+    },
+    {
+      "index": 1,
+      "name": "ctx-lh-caudalanteriorcingulate",
+      "fs_label_id": 1002,
+      "H": 0.3429257869720459,
+      "s_bar": 0.015214472077786922,
+      "g_bar": 0.001545109786093235
+    },
+    {
+      "index": 2,
+      "name": "ctx-lh-caudalmiddlefrontal",
+      "fs_label_id": 1003,
+      "H": 0.28328680992126465,
+      "s_bar": -0.15833598375320435,
+      "g_bar": 0.0007950595463626087
+    },
+    {
+      "index": 3,
+      "name": "ctx-lh-cuneus",
+      "fs_label_id": 1004,
+      "H": 0.9763503670692444,
+      "s_bar": 0.9154574871063232,
+      "g_bar": 0.0017589293420314789
+    },
+    {
+      "index": 4,
+      "name": "ctx-lh-entorhinal",
+      "fs_label_id": 1005,
+      "H": 0.24147509038448334,
+      "s_bar": -0.12140236794948578,
+      "g_bar": 0.001899667433463037
+    },
+    {
+      "index": 5,
+      "name": "ctx-lh-fusiform",
+      "fs_label_id": 1006,
+      "H": 0.33128800988197327,
+      "s_bar": -0.002980428049340844,
+      "g_bar": 0.001893805107101798
+    },
+    {
+      "index": 6,
+      "name": "ctx-lh-inferiorparietal",
+      "fs_label_id": 1007,
+      "H": 0.0,
+      "s_bar": -0.21640928089618683,
+      "g_bar": 0.0038608084432780743
+    },
+    {
+      "index": 7,
+      "name": "ctx-lh-inferiortemporal",
+      "fs_label_id": 1008,
+      "H": 0.07165831327438354,
+      "s_bar": -0.24091030657291412,
+      "g_bar": 0.0027230551932007074
+    },
+    {
+      "index": 8,
+      "name": "ctx-lh-isthmuscingulate",
+      "fs_label_id": 1009,
+      "H": 0.16780124604701996,
+      "s_bar": -0.1306961178779602,
+      "g_bar": 0.0031766491010785103
+    },
+    {
+      "index": 9,
+      "name": "ctx-lh-lateraloccipital",
+      "fs_label_id": 1010,
+      "H": 0.2879331707954407,
+      "s_bar": -0.042467303574085236,
+      "g_bar": 0.0026902444660663605
+    },
+    {
+      "index": 10,
+      "name": "ctx-lh-lateralorbitofrontal",
+      "fs_label_id": 1011,
+      "H": 0.1654728204011917,
+      "s_bar": -0.07941596210002899,
+      "g_bar": 0.005301306955516338
+    },
+    {
+      "index": 11,
+      "name": "ctx-lh-lingual",
+      "fs_label_id": 1012,
+      "H": 0.23547795414924622,
+      "s_bar": -0.17964810132980347,
+      "g_bar": 0.0013673776993528008
+    },
+    {
+      "index": 12,
+      "name": "ctx-lh-medialorbitofrontal",
+      "fs_label_id": 1013,
+      "H": 0.33073633909225464,
+      "s_bar": -0.0019035349832847714,
+      "g_bar": 0.003691175952553749
+    },
+    {
+      "index": 13,
+      "name": "ctx-lh-middletemporal",
+      "fs_label_id": 1014,
+      "H": 0.2909778952598572,
+      "s_bar": -0.15561407804489136,
+      "g_bar": 0.0006851594662293792
+    },
+    {
+      "index": 14,
+      "name": "ctx-lh-parahippocampal",
+      "fs_label_id": 1015,
+      "H": 0.13185079395771027,
+      "s_bar": -0.196687713265419,
+      "g_bar": 0.0025686961598694324
+    },
+    {
+      "index": 15,
+      "name": "ctx-lh-paracentral",
+      "fs_label_id": 1016,
+      "H": 0.3066059947013855,
+      "s_bar": -0.026563497260212898,
+      "g_bar": 0.0025400405284017324
+    },
+    {
+      "index": 16,
+      "name": "ctx-lh-parsopercularis",
+      "fs_label_id": 1017,
+      "H": 0.2312576174736023,
+      "s_bar": -0.14643651247024536,
+      "g_bar": 0.001749690854921937
+    },
+    {
+      "index": 17,
+      "name": "ctx-lh-parsorbitalis",
+      "fs_label_id": 1018,
+      "H": 0.2684783935546875,
+      "s_bar": -0.2501436769962311,
+      "g_bar": 0.0006515507702715695
+    },
+    {
+      "index": 18,
+      "name": "ctx-lh-parstriangularis",
+      "fs_label_id": 1019,
+      "H": 0.3431236743927002,
+      "s_bar": 0.02717403508722782,
+      "g_bar": 0.0008833339670673013
+    },
+    {
+      "index": 19,
+      "name": "ctx-lh-pericalcarine",
+      "fs_label_id": 1020,
+      "H": 0.290418803691864,
+      "s_bar": -0.14326095581054688,
+      "g_bar": 0.0007540152873843908
+    },
+    {
+      "index": 20,
+      "name": "ctx-lh-postcentral",
+      "fs_label_id": 1021,
+      "H": 0.18792663514614105,
+      "s_bar": -0.1520669162273407,
+      "g_bar": 0.002398693934082985
+    },
+    {
+      "index": 21,
+      "name": "ctx-lh-posteriorcingulate",
+      "fs_label_id": 1022,
+      "H": 0.12649725377559662,
+      "s_bar": -0.3070841431617737,
+      "g_bar": 0.0016889231046661735
+    },
+    {
+      "index": 22,
+      "name": "ctx-lh-precentral",
+      "fs_label_id": 1023,
+      "H": 0.3253685235977173,
+      "s_bar": -0.011723493225872517,
+      "g_bar": 0.001746283727698028
+    },
+    {
+      "index": 23,
+      "name": "ctx-lh-precuneus",
+      "fs_label_id": 1024,
+      "H": 0.14074058830738068,
+      "s_bar": -0.1649591326713562,
+      "g_bar": 0.0029277687426656485
+    },
+    {
+      "index": 24,
+      "name": "ctx-lh-rostralanteriorcingulate",
+      "fs_label_id": 1025,
+      "H": 0.36009377241134644,
+      "s_bar": 0.03739442676305771,
+      "g_bar": 0.001778701669536531
+    },
+    {
+      "index": 25,
+      "name": "ctx-lh-rostralmiddlefrontal",
+      "fs_label_id": 1026,
+      "H": 0.2734259068965912,
+      "s_bar": -0.1209665909409523,
+      "g_bar": 0.0012448716443032026
+    },
+    {
+      "index": 26,
+      "name": "ctx-lh-superiorfrontal",
+      "fs_label_id": 1027,
+      "H": 0.16944262385368347,
+      "s_bar": -0.13924473524093628,
+      "g_bar": 0.0029520979151129723
+    },
+    {
+      "index": 27,
+      "name": "ctx-lh-superiorparietal",
+      "fs_label_id": 1028,
+      "H": 0.2989481985569,
+      "s_bar": -0.010195145383477211,
+      "g_bar": 0.008499638177454472
+    },
+    {
+      "index": 28,
+      "name": "ctx-lh-superiortemporal",
+      "fs_label_id": 1029,
+      "H": 0.13965155184268951,
+      "s_bar": -0.11109212785959244,
+      "g_bar": 0.004371958784759045
+    },
+    {
+      "index": 29,
+      "name": "ctx-lh-supramarginal",
+      "fs_label_id": 1030,
+      "H": 0.221845343708992,
+      "s_bar": -0.06911434233188629,
+      "g_bar": 0.004048309754580259
+    },
+    {
+      "index": 30,
+      "name": "ctx-lh-frontalpole",
+      "fs_label_id": 1031,
+      "H": 0.14331068098545074,
+      "s_bar": -0.21140477061271667,
+      "g_bar": 0.0022540842182934284
+    },
+    {
+      "index": 31,
+      "name": "ctx-lh-temporalpole",
+      "fs_label_id": 1032,
+      "H": 0.2967285215854645,
+      "s_bar": -0.05516384541988373,
+      "g_bar": 0.001671660807915032
+    },
+    {
+      "index": 32,
+      "name": "ctx-lh-transversetemporal",
+      "fs_label_id": 1033,
+      "H": 0.19952380657196045,
+      "s_bar": -0.2653943598270416,
+      "g_bar": 0.001264952588826418
+    },
+    {
+      "index": 33,
+      "name": "ctx-lh-insula",
+      "fs_label_id": 1034,
+      "H": 0.3645724356174469,
+      "s_bar": 0.04162353277206421,
+      "g_bar": 0.0018675134051591158
+    },
+    {
+      "index": 34,
+      "name": "ctx-rh-bankssts",
+      "fs_label_id": 2001,
+      "H": 0.31998032331466675,
+      "s_bar": -0.0357847586274147,
+      "g_bar": 0.00094928516773507
+    },
+    {
+      "index": 35,
+      "name": "ctx-rh-caudalanteriorcingulate",
+      "fs_label_id": 2002,
+      "H": 0.33086270093917847,
+      "s_bar": -0.004790142644196749,
+      "g_bar": 0.001400731853209436
+    },
+    {
+      "index": 36,
+      "name": "ctx-rh-caudalmiddlefrontal",
+      "fs_label_id": 2003,
+      "H": 0.2874848544597626,
+      "s_bar": -0.10027432441711426,
+      "g_bar": 0.001150547876022756
+    },
+    {
+      "index": 37,
+      "name": "ctx-rh-cuneus",
+      "fs_label_id": 2004,
+      "H": 0.9999960064888,
+      "s_bar": 0.9491283297538757,
+      "g_bar": 0.0017589370254427195
+    },
+    {
+      "index": 38,
+      "name": "ctx-rh-entorhinal",
+      "fs_label_id": 2005,
+      "H": 0.27454426884651184,
+      "s_bar": -0.0593738816678524,
+      "g_bar": 0.0024890804197639227
+    },
+    {
+      "index": 39,
+      "name": "ctx-rh-fusiform",
+      "fs_label_id": 2006,
+      "H": 0.416377454996109,
+      "s_bar": 0.1136896014213562,
+      "g_bar": 0.0018251731526106596
+    },
+    {
+      "index": 40,
+      "name": "ctx-rh-inferiorparietal",
+      "fs_label_id": 2007,
+      "H": 0.13580575585365295,
+      "s_bar": -0.265331894159317,
+      "g_bar": 0.0018668085103854537
+    },
+    {
+      "index": 41,
+      "name": "ctx-rh-inferiortemporal",
+      "fs_label_id": 2008,
+      "H": 0.13995134830474854,
+      "s_bar": -0.20928402245044708,
+      "g_bar": 0.0023171345237642527
+    },
+    {
+      "index": 42,
+      "name": "ctx-rh-isthmuscingulate",
+      "fs_label_id": 2009,
+      "H": 0.2099641114473343,
+      "s_bar": -0.17678967118263245,
+      "g_bar": 0.0017509990138933063
+    },
+    {
+      "index": 43,
+      "name": "ctx-rh-lateraloccipital",
+      "fs_label_id": 2010,
+      "H": 0.37326791882514954,
+      "s_bar": 0.03454253077507019,
+      "g_bar": 0.002880927873775363
+    },
+    {
+      "index": 44,
+      "name": "ctx-rh-lateralorbitofrontal",
+      "fs_label_id": 2011,
+      "H": 0.27657902240753174,
+      "s_bar": -0.04106530919671059,
+      "g_bar": 0.003474693512544036
+    },
+    {
+      "index": 45,
+      "name": "ctx-rh-lingual",
+      "fs_label_id": 2012,
+      "H": 0.31036823987960815,
+      "s_bar": -0.18776874244213104,
+      "g_bar": 0.00030914609669707716
+    },
+    {
+      "index": 46,
+      "name": "ctx-rh-medialorbitofrontal",
+      "fs_label_id": 2013,
+      "H": 0.381862610578537,
+      "s_bar": 0.033098310232162476,
+      "g_bar": 0.0036571079399436712
+    },
+    {
+      "index": 47,
+      "name": "ctx-rh-middletemporal",
+      "fs_label_id": 2014,
+      "H": 0.3093641400337219,
+      "s_bar": -0.08841952681541443,
+      "g_bar": 0.0006849538185633719
+    },
+    {
+      "index": 48,
+      "name": "ctx-rh-parahippocampal",
+      "fs_label_id": 2015,
+      "H": 0.11200571060180664,
+      "s_bar": -0.22482186555862427,
+      "g_bar": 0.002468365477398038
+    },
+    {
+      "index": 49,
+      "name": "ctx-rh-paracentral",
+      "fs_label_id": 2016,
+      "H": 0.34188419580459595,
+      "s_bar": 0.009551671333611012,
+      "g_bar": 0.0021879791747778654
+    },
+    {
+      "index": 50,
+      "name": "ctx-rh-parsopercularis",
+      "fs_label_id": 2017,
+      "H": 0.2963695228099823,
+      "s_bar": -0.07777469605207443,
+      "g_bar": 0.0011972342617809772
+    },
+    {
+      "index": 51,
+      "name": "ctx-rh-parsorbitalis",
+      "fs_label_id": 2018,
+      "H": 0.2781386077404022,
+      "s_bar": -0.1517573893070221,
+      "g_bar": 0.0009145034127868712
+    },
+    {
+      "index": 52,
+      "name": "ctx-rh-parstriangularis",
+      "fs_label_id": 2019,
+      "H": 0.43840456008911133,
+      "s_bar": 0.24032768607139587,
+      "g_bar": 0.0010930104181170464
+    },
+    {
+      "index": 53,
+      "name": "ctx-rh-pericalcarine",
+      "fs_label_id": 2020,
+      "H": 0.34867775440216064,
+      "s_bar": 0.04071294888854027,
+      "g_bar": 0.0009313172777183354
+    },
+    {
+      "index": 54,
+      "name": "ctx-rh-postcentral",
+      "fs_label_id": 2021,
+      "H": 0.22493122518062592,
+      "s_bar": -0.1150146871805191,
+      "g_bar": 0.002365490887314081
+    },
+    {
+      "index": 55,
+      "name": "ctx-rh-posteriorcingulate",
+      "fs_label_id": 2022,
+      "H": 0.17914146184921265,
+      "s_bar": -0.20508162677288055,
+      "g_bar": 0.0018859256524592638
+    },
+    {
+      "index": 56,
+      "name": "ctx-rh-precentral",
+      "fs_label_id": 2023,
+      "H": 0.3132530152797699,
+      "s_bar": -0.027327818796038628,
+      "g_bar": 0.0018597048474475741
+    },
+    {
+      "index": 57,
+      "name": "ctx-rh-precuneus",
+      "fs_label_id": 2024,
+      "H": 0.19019828736782074,
+      "s_bar": -0.14233072102069855,
+      "g_bar": 0.0025227973237633705
+    },
+    {
+      "index": 58,
+      "name": "ctx-rh-rostralanteriorcingulate",
+      "fs_label_id": 2025,
+      "H": 0.39732813835144043,
+      "s_bar": 0.06599993258714676,
+      "g_bar": 0.0024209870025515556
+    },
+    {
+      "index": 59,
+      "name": "ctx-rh-rostralmiddlefrontal",
+      "fs_label_id": 2026,
+      "H": 0.3125503659248352,
+      "s_bar": -0.03769169747829437,
+      "g_bar": 0.0013950513675808907
+    },
+    {
+      "index": 60,
+      "name": "ctx-rh-superiorfrontal",
+      "fs_label_id": 2027,
+      "H": 0.18980132043361664,
+      "s_bar": -0.11629155278205872,
+      "g_bar": 0.0030962347518652678
+    },
+    {
+      "index": 61,
+      "name": "ctx-rh-superiorparietal",
+      "fs_label_id": 2028,
+      "H": 0.3016658425331116,
+      "s_bar": -0.011432384140789509,
+      "g_bar": 0.00698431208729744
+    },
+    {
+      "index": 62,
+      "name": "ctx-rh-superiortemporal",
+      "fs_label_id": 2029,
+      "H": 0.21937713027000427,
+      "s_bar": -0.08617965131998062,
+      "g_bar": 0.003318405942991376
+    },
+    {
+      "index": 63,
+      "name": "ctx-rh-supramarginal",
+      "fs_label_id": 2030,
+      "H": 0.22267833352088928,
+      "s_bar": -0.12345411628484726,
+      "g_bar": 0.0022494965232908726
+    },
+    {
+      "index": 64,
+      "name": "ctx-rh-frontalpole",
+      "fs_label_id": 2031,
+      "H": 0.22741226851940155,
+      "s_bar": -0.1869712918996811,
+      "g_bar": 0.001421882538124919
+    },
+    {
+      "index": 65,
+      "name": "ctx-rh-temporalpole",
+      "fs_label_id": 2032,
+      "H": 0.3001818358898163,
+      "s_bar": -0.05341121181845665,
+      "g_bar": 0.0015645549865439534
+    },
+    {
+      "index": 66,
+      "name": "ctx-rh-transversetemporal",
+      "fs_label_id": 2033,
+      "H": 0.23990704119205475,
+      "s_bar": -0.23386161029338837,
+      "g_bar": 0.0010029521072283387
+    },
+    {
+      "index": 67,
+      "name": "ctx-rh-insula",
+      "fs_label_id": 2034,
+      "H": 0.4221666157245636,
+      "s_bar": 0.18883642554283142,
+      "g_bar": 0.0011756467865779996
+    }
+  ],
+  "H_vector": [
+    0.2649799883365631,
+    0.3429257869720459,
+    0.28328680992126465,
+    0.9763503670692444,
+    0.24147509038448334,
+    0.33128800988197327,
+    0.0,
+    0.07165831327438354,
+    0.16780124604701996,
+    0.2879331707954407,
+    0.1654728204011917,
+    0.23547795414924622,
+    0.33073633909225464,
+    0.2909778952598572,
+    0.13185079395771027,
+    0.3066059947013855,
+    0.2312576174736023,
+    0.2684783935546875,
+    0.3431236743927002,
+    0.290418803691864,
+    0.18792663514614105,
+    0.12649725377559662,
+    0.3253685235977173,
+    0.14074058830738068,
+    0.36009377241134644,
+    0.2734259068965912,
+    0.16944262385368347,
+    0.2989481985569,
+    0.13965155184268951,
+    0.221845343708992,
+    0.14331068098545074,
+    0.2967285215854645,
+    0.19952380657196045,
+    0.3645724356174469,
+    0.31998032331466675,
+    0.33086270093917847,
+    0.2874848544597626,
+    0.9999960064888,
+    0.27454426884651184,
+    0.416377454996109,
+    0.13580575585365295,
+    0.13995134830474854,
+    0.2099641114473343,
+    0.37326791882514954,
+    0.27657902240753174,
+    0.31036823987960815,
+    0.381862610578537,
+    0.3093641400337219,
+    0.11200571060180664,
+    0.34188419580459595,
+    0.2963695228099823,
+    0.2781386077404022,
+    0.43840456008911133,
+    0.34867775440216064,
+    0.22493122518062592,
+    0.17914146184921265,
+    0.3132530152797699,
+    0.19019828736782074,
+    0.39732813835144043,
+    0.3125503659248352,
+    0.18980132043361664,
+    0.3016658425331116,
+    0.21937713027000427,
+    0.22267833352088928,
+    0.22741226851940155,
+    0.3001818358898163,
+    0.23990704119205475,
+    0.4221666157245636
+  ],
+  "s_bar_vector": [
+    -0.12687332928180695,
+    0.015214472077786922,
+    -0.15833598375320435,
+    0.9154574871063232,
+    -0.12140236794948578,
+    -0.002980428049340844,
+    -0.21640928089618683,
+    -0.24091030657291412,
+    -0.1306961178779602,
+    -0.042467303574085236,
+    -0.07941596210002899,
+    -0.17964810132980347,
+    -0.0019035349832847714,
+    -0.15561407804489136,
+    -0.196687713265419,
+    -0.026563497260212898,
+    -0.14643651247024536,
+    -0.2501436769962311,
+    0.02717403508722782,
+    -0.14326095581054688,
+    -0.1520669162273407,
+    -0.3070841431617737,
+    -0.011723493225872517,
+    -0.1649591326713562,
+    0.03739442676305771,
+    -0.1209665909409523,
+    -0.13924473524093628,
+    -0.010195145383477211,
+    -0.11109212785959244,
+    -0.06911434233188629,
+    -0.21140477061271667,
+    -0.05516384541988373,
+    -0.2653943598270416,
+    0.04162353277206421,
+    -0.0357847586274147,
+    -0.004790142644196749,
+    -0.10027432441711426,
+    0.9491283297538757,
+    -0.0593738816678524,
+    0.1136896014213562,
+    -0.265331894159317,
+    -0.20928402245044708,
+    -0.17678967118263245,
+    0.03454253077507019,
+    -0.04106530919671059,
+    -0.18776874244213104,
+    0.033098310232162476,
+    -0.08841952681541443,
+    -0.22482186555862427,
+    0.009551671333611012,
+    -0.07777469605207443,
+    -0.1517573893070221,
+    0.24032768607139587,
+    0.04071294888854027,
+    -0.1150146871805191,
+    -0.20508162677288055,
+    -0.027327818796038628,
+    -0.14233072102069855,
+    0.06599993258714676,
+    -0.03769169747829437,
+    -0.11629155278205872,
+    -0.011432384140789509,
+    -0.08617965131998062,
+    -0.12345411628484726,
+    -0.1869712918996811,
+    -0.05341121181845665,
+    -0.23386161029338837,
+    0.18883642554283142
+  ],
+  "g_bar_vector": [
+    0.0013536707265302539,
+    0.001545109786093235,
+    0.0007950595463626087,
+    0.0017589293420314789,
+    0.001899667433463037,
+    0.001893805107101798,
+    0.0038608084432780743,
+    0.0027230551932007074,
+    0.0031766491010785103,
+    0.0026902444660663605,
+    0.005301306955516338,
+    0.0013673776993528008,
+    0.003691175952553749,
+    0.0006851594662293792,
+    0.0025686961598694324,
+    0.0025400405284017324,
+    0.001749690854921937,
+    0.0006515507702715695,
+    0.0008833339670673013,
+    0.0007540152873843908,
+    0.002398693934082985,
+    0.0016889231046661735,
+    0.001746283727698028,
+    0.0029277687426656485,
+    0.001778701669536531,
+    0.0012448716443032026,
+    0.0029520979151129723,
+    0.008499638177454472,
+    0.004371958784759045,
+    0.004048309754580259,
+    0.0022540842182934284,
+    0.001671660807915032,
+    0.001264952588826418,
+    0.0018675134051591158,
+    0.00094928516773507,
+    0.001400731853209436,
+    0.001150547876022756,
+    0.0017589370254427195,
+    0.0024890804197639227,
+    0.0018251731526106596,
+    0.0018668085103854537,
+    0.0023171345237642527,
+    0.0017509990138933063,
+    0.002880927873775363,
+    0.003474693512544036,
+    0.00030914609669707716,
+    0.0036571079399436712,
+    0.0006849538185633719,
+    0.002468365477398038,
+    0.0021879791747778654,
+    0.0011972342617809772,
+    0.0009145034127868712,
+    0.0010930104181170464,
+    0.0009313172777183354,
+    0.002365490887314081,
+    0.0018859256524592638,
+    0.0018597048474475741,
+    0.0025227973237633705,
+    0.0024209870025515556,
+    0.0013950513675808907,
+    0.0030962347518652678,
+    0.00698431208729744,
+    0.003318405942991376,
+    0.0022494965232908726,
+    0.001421882538124919,
+    0.0015645549865439534,
+    0.0010029521072283387,
+    0.0011756467865779996
+  ],
+  "minmax": {
+    "raw_min": -0.0008355148020200431,
+    "raw_max": 0.0016694569494575262
+  },
+  "biological_aging_clock": {
+    "hypothesis": "Biological Aging Clock: genetically conserved structural core (superior parietal / entorhinal) should be symmetrical in MZ twins; localized morphological discordance marks accelerated biological aging.",
+    "n_structural_isolated": 68,
+    "landmark_regions": [
+      {
+        "index": 4,
+        "name": "ctx-lh-entorhinal",
+        "H": 0.24147509038448334
+      },
+      {
+        "index": 27,
+        "name": "ctx-lh-superiorparietal",
+        "H": 0.2989481985569
+      },
+      {
+        "index": 38,
+        "name": "ctx-rh-entorhinal",
+        "H": 0.27454426884651184
+      },
+      {
+        "index": 61,
+        "name": "ctx-rh-superiorparietal",
+        "H": 0.3016658425331116
+      }
+    ],
+    "n_flagged_mz_pairs": 28,
+    "flagged_pairs": [
+      {
+        "fold": 0,
+        "pair_index": 57,
+        "family_id": "1130",
+        "subject_a": "011301_neuro1-brain",
+        "subject_b": "011302_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.30781715735793114,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.297387957572937,
+            "value_b": -0.6063357591629028,
+            "abs_diff": 0.3089478015899658
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.4556419253349304,
+            "value_b": 0.8777669072151184,
+            "abs_diff": 0.422124981880188
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.23201681673526764,
+            "value_b": -0.5563573837280273,
+            "abs_diff": 0.3243405669927597
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.3361339569091797,
+            "value_b": 0.5119892358779907,
+            "abs_diff": 0.17585527896881104
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 70,
+        "family_id": "1265",
+        "subject_a": "012651_neuro1-brain",
+        "subject_b": "012652_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.26294533908367157,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.510205864906311,
+            "value_b": -0.3091076910495758,
+            "abs_diff": 0.20109817385673523
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.8864141702651978,
+            "value_b": 1.2259936332702637,
+            "abs_diff": 0.3395794630050659
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.45384567975997925,
+            "value_b": -0.2911038100719452,
+            "abs_diff": 0.16274186968803406
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.6116958260536194,
+            "value_b": 0.9600576758384705,
+            "abs_diff": 0.3483618497848511
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 202,
+        "family_id": "5118",
+        "subject_a": "051181_neuro1-brain",
+        "subject_b": "051182_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.2628519833087921,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.36730921268463135,
+            "value_b": -0.45466184616088867,
+            "abs_diff": 0.08735263347625732
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.5517755746841431,
+            "value_b": 0.8123300671577454,
+            "abs_diff": 0.2605544924736023
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.21999770402908325,
+            "value_b": -0.49093693494796753,
+            "abs_diff": 0.2709392309188843
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.3271562457084656,
+            "value_b": 0.7597178220748901,
+            "abs_diff": 0.43256157636642456
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 325,
+        "family_id": "7891",
+        "subject_a": "078911_neuro1-brain",
+        "subject_b": "078912_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 1.3216897994279861,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.43163546919822693,
+            "value_b": -1.191455364227295,
+            "abs_diff": 0.759819895029068
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.6111775040626526,
+            "value_b": 2.6991238594055176,
+            "abs_diff": 2.087946355342865
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.33222076296806335,
+            "value_b": -1.207216739654541,
+            "abs_diff": 0.8749959766864777
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.7419527173042297,
+            "value_b": 2.3059496879577637,
+            "abs_diff": 1.563996970653534
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 336,
+        "family_id": "8082",
+        "subject_a": "080821_neuro1-brain",
+        "subject_b": "080822_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.336228609085083,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.10693752765655518,
+            "value_b": -0.42219841480255127,
+            "abs_diff": 0.3152608871459961
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.046291470527649,
+            "value_b": 1.0059740543365479,
+            "abs_diff": 0.040317416191101074
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.06506353616714478,
+            "value_b": -0.5360487699508667,
+            "abs_diff": 0.6011123061180115
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.5821900963783264,
+            "value_b": 0.9704139232635498,
+            "abs_diff": 0.3882238268852234
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 339,
+        "family_id": "8122",
+        "subject_a": "081221_neuro1-brain",
+        "subject_b": "081222_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.31596824526786804,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.47567445039749146,
+            "value_b": 0.004171311855316162,
+            "abs_diff": 0.4798457622528076
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.6672272086143494,
+            "value_b": 0.8444785475730896,
+            "abs_diff": 0.17725133895874023
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.39631187915802,
+            "value_b": -0.2832280993461609,
+            "abs_diff": 0.11308377981185913
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.4288395643234253,
+            "value_b": 0.9225316643714905,
+            "abs_diff": 0.4936921000480652
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 0,
+        "pair_index": 408,
+        "family_id": "9800",
+        "subject_a": "098001_neuro1-brain",
+        "subject_b": "098002_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.25197505578398705,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.32026058435440063,
+            "value_b": -0.4369502663612366,
+            "abs_diff": 0.11668968200683594
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.158573031425476,
+            "value_b": 0.5964471697807312,
+            "abs_diff": 0.5621258616447449
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.21098677814006805,
+            "value_b": -0.3357725441455841,
+            "abs_diff": 0.12478576600551605
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.729389488697052,
+            "value_b": 0.5250905752182007,
+            "abs_diff": 0.20429891347885132
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 1,
+        "pair_index": 100,
+        "family_id": "1734",
+        "subject_a": "017341_neuro1-brain",
+        "subject_b": "017342_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.24006207287311554,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.5842474102973938,
+            "value_b": -0.06986171007156372,
+            "abs_diff": 0.5143857002258301
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7071785926818848,
+            "value_b": 0.7174466848373413,
+            "abs_diff": 0.010268092155456543
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.041472166776657104,
+            "value_b": -0.056607574224472046,
+            "abs_diff": 0.09807974100112915
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.7060607671737671,
+            "value_b": 0.3685460090637207,
+            "abs_diff": 0.3375147581100464
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 1,
+        "pair_index": 109,
+        "family_id": "1885",
+        "subject_a": "018851_neuro1-brain",
+        "subject_b": "018852_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.32530757784843445,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.24776172637939453,
+            "value_b": -0.1419043242931366,
+            "abs_diff": 0.10585740208625793
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.4759407043457031,
+            "value_b": 0.8830001354217529,
+            "abs_diff": 0.5929405689239502
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.29178667068481445,
+            "value_b": 0.05720314383506775,
+            "abs_diff": 0.3489898145198822
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.978447437286377,
+            "value_b": 0.7250049114227295,
+            "abs_diff": 0.25344252586364746
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 1,
+        "pair_index": 168,
+        "family_id": "2691",
+        "subject_a": "026911_neuro1-brain",
+        "subject_b": "026912_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.28697241842746735,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.3761594295501709,
+            "value_b": -0.5306412577629089,
+            "abs_diff": 0.15448182821273804
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7609553337097168,
+            "value_b": 0.5884642004966736,
+            "abs_diff": 0.1724911332130432
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.013151884078979492,
+            "value_b": -0.5630068182945251,
+            "abs_diff": 0.5761587023735046
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.39434754848480225,
+            "value_b": 0.6391055583953857,
+            "abs_diff": 0.2447580099105835
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 1,
+        "pair_index": 269,
+        "family_id": "6727",
+        "subject_a": "067271_neuro1-brain",
+        "subject_b": "067272_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.27834535017609596,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.19100144505500793,
+            "value_b": -0.48251989483833313,
+            "abs_diff": 0.2915184497833252
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.5305111408233643,
+            "value_b": 0.7774270176887512,
+            "abs_diff": 0.24691587686538696
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.17166563868522644,
+            "value_b": -0.16485033929347992,
+            "abs_diff": 0.33651597797870636
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.64738529920578,
+            "value_b": 0.8858163952827454,
+            "abs_diff": 0.23843109607696533
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 1,
+        "pair_index": 364,
+        "family_id": "8720",
+        "subject_a": "087201_neuro1-brain",
+        "subject_b": "087202_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.25581688433885574,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.4700455665588379,
+            "value_b": -0.19283926486968994,
+            "abs_diff": 0.27720630168914795
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.969218373298645,
+            "value_b": 1.3510632514953613,
+            "abs_diff": 0.3818448781967163
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.057248473167419434,
+            "value_b": -0.3745470941066742,
+            "abs_diff": 0.31729862093925476
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.7370921969413757,
+            "value_b": 0.6901744604110718,
+            "abs_diff": 0.046917736530303955
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 60,
+        "family_id": "1155",
+        "subject_a": "011551_neuro1-brain",
+        "subject_b": "011552_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.3201042339205742,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.4547376334667206,
+            "value_b": -0.22273805737495422,
+            "abs_diff": 0.23199957609176636
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.0622484683990479,
+            "value_b": 0.6325172185897827,
+            "abs_diff": 0.42973124980926514
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.22948619723320007,
+            "value_b": -0.06749963760375977,
+            "abs_diff": 0.1619865596294403
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.9361915588378906,
+            "value_b": 0.4794920086860657,
+            "abs_diff": 0.45669955015182495
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 96,
+        "family_id": "1652",
+        "subject_a": "016521_neuro1-brain",
+        "subject_b": "016522_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.26368723809719086,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.4486289620399475,
+            "value_b": -0.20300380885601044,
+            "abs_diff": 0.24562515318393707
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.870283305644989,
+            "value_b": 0.5941845178604126,
+            "abs_diff": 0.2760987877845764
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.37404894828796387,
+            "value_b": -0.1498550921678543,
+            "abs_diff": 0.22419385612010956
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.9026859998703003,
+            "value_b": 0.5938548445701599,
+            "abs_diff": 0.3088311553001404
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 101,
+        "family_id": "1764",
+        "subject_a": "017641_neuro1-brain",
+        "subject_b": "017642_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.23908492922782898,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.27335962653160095,
+            "value_b": -0.40018585324287415,
+            "abs_diff": 0.1268262267112732
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.6790302395820618,
+            "value_b": 0.43414223194122314,
+            "abs_diff": 0.24488800764083862
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.021585285663604736,
+            "value_b": -0.12425494194030762,
+            "abs_diff": 0.10266965627670288
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.18378829956054688,
+            "value_b": 0.6657441258430481,
+            "abs_diff": 0.4819558262825012
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 131,
+        "family_id": "2226",
+        "subject_a": "022261_neuro1-brain",
+        "subject_b": "022262_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.4982304722070694,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.7666293978691101,
+            "value_b": -0.22735896706581116,
+            "abs_diff": 0.539270430803299
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.2279353141784668,
+            "value_b": 0.6318590044975281,
+            "abs_diff": 0.5960763096809387
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.2822449803352356,
+            "value_b": -0.14678314328193665,
+            "abs_diff": 0.13546183705329895
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 1.0800731182098389,
+            "value_b": 0.3579598069190979,
+            "abs_diff": 0.722113311290741
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 276,
+        "family_id": "6913",
+        "subject_a": "069131_neuro1-brain",
+        "subject_b": "069132_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.26335180550813675,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.3827510476112366,
+            "value_b": -0.43207401037216187,
+            "abs_diff": 0.04932296276092529
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.6026290655136108,
+            "value_b": 0.9068052172660828,
+            "abs_diff": 0.3041761517524719
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.1535414457321167,
+            "value_b": -0.37522515654563904,
+            "abs_diff": 0.22168371081352234
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.32682520151138306,
+            "value_b": 0.8050495982170105,
+            "abs_diff": 0.47822439670562744
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 333,
+        "family_id": "8006",
+        "subject_a": "080061_neuro1-brain",
+        "subject_b": "080062_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.5399236381053925,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.2836993634700775,
+            "value_b": -0.10719770193099976,
+            "abs_diff": 0.17650166153907776
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7036179900169373,
+            "value_b": 1.4180314540863037,
+            "abs_diff": 0.7144134640693665
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.12155374884605408,
+            "value_b": 0.3172752857208252,
+            "abs_diff": 0.4388290345668793
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.4666593670845032,
+            "value_b": 1.2966097593307495,
+            "abs_diff": 0.8299503922462463
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 379,
+        "family_id": "9105",
+        "subject_a": "091051_neuro1-brain",
+        "subject_b": "091052_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.2458496168255806,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.39051738381385803,
+            "value_b": -0.674424409866333,
+            "abs_diff": 0.283907026052475
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.0500620603561401,
+            "value_b": 1.1264419555664062,
+            "abs_diff": 0.07637989521026611
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.1754601001739502,
+            "value_b": -0.4366992712020874,
+            "abs_diff": 0.2612391710281372
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.7286186814308167,
+            "value_b": 1.0904910564422607,
+            "abs_diff": 0.3618723750114441
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 2,
+        "pair_index": 416,
+        "family_id": "20280",
+        "subject_a": "202801_neuro1-brain",
+        "subject_b": "202802_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.25551121681928635,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.19409146904945374,
+            "value_b": -0.5149160623550415,
+            "abs_diff": 0.32082459330558777
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7796424031257629,
+            "value_b": 0.5955343246459961,
+            "abs_diff": 0.18410807847976685
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.4605100154876709,
+            "value_b": -0.2928342819213867,
+            "abs_diff": 0.16767573356628418
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.19112563133239746,
+            "value_b": 0.540562093257904,
+            "abs_diff": 0.3494364619255066
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 3,
+        "pair_index": 134,
+        "family_id": "2255",
+        "subject_a": "022551_neuro1-brain",
+        "subject_b": "022552_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.30557354912161827,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.1943194568157196,
+            "value_b": -0.15698690712451935,
+            "abs_diff": 0.037332549691200256
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.6632478833198547,
+            "value_b": 1.1990556716918945,
+            "abs_diff": 0.5358077883720398
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.028202027082443237,
+            "value_b": 0.21163076162338257,
+            "abs_diff": 0.18342873454093933
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.5600290894508362,
+            "value_b": 1.0257542133331299,
+            "abs_diff": 0.4657251238822937
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 3,
+        "pair_index": 291,
+        "family_id": "7208",
+        "subject_a": "072081_neuro1-brain",
+        "subject_b": "072082_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.41591285169124603,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.5583605170249939,
+            "value_b": 0.11158505082130432,
+            "abs_diff": 0.6699455678462982
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 1.322792649269104,
+            "value_b": 0.9248025417327881,
+            "abs_diff": 0.3979901075363159
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.27669867873191833,
+            "value_b": 0.1461161971092224,
+            "abs_diff": 0.42281487584114075
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.8991748094558716,
+            "value_b": 0.7262739539146423,
+            "abs_diff": 0.17290085554122925
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 3,
+        "pair_index": 314,
+        "family_id": "7745",
+        "subject_a": "077451_neuro1-brain",
+        "subject_b": "077452_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.2595798820257187,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": 0.07856705784797668,
+            "value_b": -0.4188765287399292,
+            "abs_diff": 0.4974435865879059
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7572245597839355,
+            "value_b": 0.6601864695549011,
+            "abs_diff": 0.09703809022903442
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.19252100586891174,
+            "value_b": -0.23885703086853027,
+            "abs_diff": 0.431378036737442
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.6702600121498108,
+            "value_b": 0.6578001976013184,
+            "abs_diff": 0.012459814548492432
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 3,
+        "pair_index": 343,
+        "family_id": "8236",
+        "subject_a": "082361_neuro1-brain",
+        "subject_b": "082362_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.2577938474714756,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.4799918234348297,
+            "value_b": -0.12843213975429535,
+            "abs_diff": 0.35155968368053436
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.500137984752655,
+            "value_b": 0.9032737016677856,
+            "abs_diff": 0.4031357169151306
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.20800615847110748,
+            "value_b": -0.16347484290599823,
+            "abs_diff": 0.04453131556510925
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.5576636791229248,
+            "value_b": 0.789612352848053,
+            "abs_diff": 0.23194867372512817
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 3,
+        "pair_index": 430,
+        "family_id": "20734",
+        "subject_a": "207341_neuro1-brain",
+        "subject_b": "207342_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 1.494946226477623,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -1.2716556787490845,
+            "value_b": -0.40634408593177795,
+            "abs_diff": 0.8653115928173065
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 2.592036247253418,
+            "value_b": 0.554775059223175,
+            "abs_diff": 2.037261188030243
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -1.1603020429611206,
+            "value_b": -0.30934789776802063,
+            "abs_diff": 0.8509541451931
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 2.600438117980957,
+            "value_b": 0.3741801381111145,
+            "abs_diff": 2.2262579798698425
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 4,
+        "pair_index": 283,
+        "family_id": "7022",
+        "subject_a": "070221_neuro1-brain",
+        "subject_b": "070222_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.6250315085053444,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": 0.10090833902359009,
+            "value_b": 1.2622418403625488,
+            "abs_diff": 1.1613335013389587
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.7378355264663696,
+            "value_b": 0.9736393094062805,
+            "abs_diff": 0.2358037829399109
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.2856549322605133,
+            "value_b": 1.0463848114013672,
+            "abs_diff": 0.7607298791408539
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.7131825089454651,
+            "value_b": 1.0554413795471191,
+            "abs_diff": 0.34225887060165405
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 4,
+        "pair_index": 367,
+        "family_id": "8780",
+        "subject_a": "087801_neuro1-brain",
+        "subject_b": "087802_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.40079381316900253,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.2783910036087036,
+            "value_b": -0.43519750237464905,
+            "abs_diff": 0.15680649876594543
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.5340932607650757,
+            "value_b": 1.3830664157867432,
+            "abs_diff": 0.8489731550216675
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": -0.27735447883605957,
+            "value_b": -0.4646483063697815,
+            "abs_diff": 0.18729382753372192
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.6837927103042603,
+            "value_b": 1.0938944816589355,
+            "abs_diff": 0.4101017713546753
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      },
+      {
+        "fold": 4,
+        "pair_index": 395,
+        "family_id": "9538",
+        "subject_a": "095381_neuro1-brain",
+        "subject_b": "095382_neuro1-brain",
+        "zygosity": "MZ",
+        "mean_landmark_discordance": 0.3123311549425125,
+        "landmark_regions": [
+          {
+            "index": 4,
+            "name": "ctx-lh-entorhinal",
+            "value_a": -0.22547858953475952,
+            "value_b": -0.227853462100029,
+            "abs_diff": 0.00237487256526947
+          },
+          {
+            "index": 27,
+            "name": "ctx-lh-superiorparietal",
+            "value_a": 0.46828460693359375,
+            "value_b": 0.9385250806808472,
+            "abs_diff": 0.4702404737472534
+          },
+          {
+            "index": 38,
+            "name": "ctx-rh-entorhinal",
+            "value_a": 0.1241915225982666,
+            "value_b": -0.13043023645877838,
+            "abs_diff": 0.254621759057045
+          },
+          {
+            "index": 61,
+            "name": "ctx-rh-superiorparietal",
+            "value_a": 0.3262616991996765,
+            "value_b": 0.8483492136001587,
+            "abs_diff": 0.5220875144004822
+          }
+        ],
+        "aging_clock_flag": true,
+        "aging_clock_threshold": 0.2369492068886757,
+        "aging_clock_percentile": 90.0
+      }
+    ]
+  },
+  "template_note": "re-painted onto complete DK template for surface display"
+}

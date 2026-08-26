@@ -1,0 +1,20 @@
+{
+  "checkpoint_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+  "checkpoint_kind": "embedding",
+  "edge_repr": "concat",
+  "min_pairs": 5,
+  "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_high.csv",
+  "no_age_bin": true,
+  "stratum_label": "edu_high",
+  "n_folds": 5,
+  "n_edges": 2278,
+  "h2_edge_mean_over_all": 0.16928656737581255,
+  "h2_edge_median_over_all": 0.17033373193113835,
+  "artifacts": {
+    "edge_heritability_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/edge_analysis/strata/edu_high/edge_heritability.csv",
+    "edge_heritability_per_fold_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/edge_analysis/strata/edu_high/edge_heritability_per_fold.csv",
+    "network_png": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/edge_analysis/strata/edu_high/edge_heritability_network.png",
+    "heatmap_png": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/edge_analysis/strata/edu_high/edge_heritability_top_evolving.png",
+    "top_k_network_png": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/edge_analysis/strata/edu_high/edge_heritability_top20_network.png"
+  }
+}

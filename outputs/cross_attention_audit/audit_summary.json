@@ -1,0 +1,57 @@
+{
+  "checkpoint_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+  "checkpoint_kind": "classification",
+  "architecture": {
+    "module": "CrossModalAttentionBridge",
+    "q": "struct_tokens (T1 CT/SA, 68)",
+    "k_v": "tract_tokens (DWI FA/MD, 48)",
+    "residual": false,
+    "parallel_to_gnn_encode": true,
+    "downstream": "pair_fusion \u2192 DualTaskHeads"
+  },
+  "n_folds": 5,
+  "n_pair_views": 2882,
+  "delta_z_mean": 1.0586236041792803,
+  "delta_z_std": 0.06118716408321732,
+  "delta_z_median": 1.0796909519957836,
+  "frac_delta_positive": 1.0,
+  "delta_z_all_positive": true,
+  "top_tracts": [
+    {
+      "rank": 1,
+      "tract": "Tract_05",
+      "tract_index": 5,
+      "mean_attention": 0.08067994564771652
+    },
+    {
+      "rank": 2,
+      "tract": "Tract_04",
+      "tract_index": 4,
+      "mean_attention": 0.0778806060552597
+    },
+    {
+      "rank": 3,
+      "tract": "Tract_01",
+      "tract_index": 1,
+      "mean_attention": 0.0382600799202919
+    },
+    {
+      "rank": 4,
+      "tract": "Tract_02",
+      "tract_index": 2,
+      "mean_attention": 0.025892192497849464
+    },
+    {
+      "rank": 5,
+      "tract": "Tract_42",
+      "tract_index": 42,
+      "mean_attention": 0.02583482675254345
+    }
+  ],
+  "artifacts": {
+    "attention_mean_npy": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/cross_attention_audit/attention_mean.npy",
+    "attention_mean_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/cross_attention_audit/attention_mean.csv",
+    "latent_shift_per_fold": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/cross_attention_audit/latent_shift_per_fold.json",
+    "figure": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/outputs/results_figures/fig4_10_cross_attention_matrix.png"
+  }
+}

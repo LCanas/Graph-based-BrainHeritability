@@ -1,0 +1,6 @@
+# Thin pointer config for analysis/analyze_edge_heritability.py (Run 38).
+# Training hyperparameters live in train_config (JSON dump of TrainConfig).
+
+train_config: runs/38_emb_auc_push/config.json
+checkpoint_dir: runs/38_emb_auc_push
+checkpoint_kind: embedding

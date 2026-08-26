@@ -1,0 +1,225 @@
+{
+  "generated_at": "2026-07-16T22:26:21.144827+00:00",
+  "champion_config": {
+    "label": "comorb_graph_integrated_multitask",
+    "eval_only": true,
+    "population_run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+    "comorb_mode": "graph_integrated",
+    "use_multitask_heads": true,
+    "use_comorbidity_nodes": true,
+    "comorbidity_dim": 10,
+    "weight_zygosity": 1.0,
+    "weight_kinship": 1.0,
+    "weight_graph_reg": 1.0,
+    "pooling": "topk",
+    "n_splits": 5,
+    "seed": 42,
+    "output_prefix": "upgraded"
+  },
+  "strata": {
+    "age_50_65": {
+      "n_pairs": 620,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_50_65.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_50_65/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_50_65/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_50_65",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_50_65/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "age_65_80": {
+      "n_pairs": 741,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_65_80.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_65_80/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_65_80/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_65_80",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_65_80/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "age_80_above": {
+      "n_pairs": 90,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_80_above.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_80_above/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_age_80_above/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_80_above",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_age_80_above/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "edu_low": {
+      "n_pairs": 450,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_low.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_low/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_low/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_low",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_low/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "edu_mid": {
+      "n_pairs": 436,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_mid.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_mid/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_mid/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_mid",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_mid/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "edu_high": {
+      "n_pairs": 543,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_high.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_high/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_edu_high/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_high",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_edu_high/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "bmi_healthy": {
+      "n_pairs": 653,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_healthy.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_healthy/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_healthy/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_healthy",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_healthy/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "bmi_overweight": {
+      "n_pairs": 484,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_overweight.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_overweight/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_overweight/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_overweight",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_overweight/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "bmi_obese_class_1_2": {
+      "n_pairs": 253,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_obese_class_1_2.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_obese_class_1_2/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_bmi_obese_class_1_2/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_obese_class_1_2",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_bmi_obese_class_1_2/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "activity_low": {
+      "n_pairs": 313,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_low.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_low/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_low/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_low",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_low/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "activity_moderate": {
+      "n_pairs": 482,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_moderate.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_moderate/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_moderate/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_moderate",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_moderate/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    },
+    "activity_high": {
+      "n_pairs": 449,
+      "status": "failed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_high.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/twinsuk_comorb_graph_integrated_pareto_focal_dropedge",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_high/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/upgraded_activity_high/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_high",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/upgraded_activity_high/heritability_regions_summary.json"
+      },
+      "metrics": {},
+      "top_regions": [],
+      "error": "subprocess exit code 1"
+    }
+  }
+}

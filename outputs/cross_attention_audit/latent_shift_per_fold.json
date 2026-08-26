@@ -1,0 +1,59 @@
+{
+  "folds": [
+    {
+      "fold": 0,
+      "checkpoint": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push/fold_00_best_classification.pt",
+      "delta_mean": 0.9791264372652975,
+      "delta_std": 0.00575277362830277,
+      "delta_min": 0.9705373048782349,
+      "delta_median": 0.9784425795078278,
+      "frac_delta_positive": 1.0,
+      "n_pair_views": 580,
+      "n_delta_samples": 580
+    },
+    {
+      "fold": 1,
+      "checkpoint": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push/fold_01_best_classification.pt",
+      "delta_mean": 1.0796909519957836,
+      "delta_std": 0.0026557075933684067,
+      "delta_min": 1.0725291967391968,
+      "delta_median": 1.0797063708305359,
+      "frac_delta_positive": 1.0,
+      "n_pair_views": 578,
+      "n_delta_samples": 578
+    },
+    {
+      "fold": 2,
+      "checkpoint": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push/fold_02_best_classification.pt",
+      "delta_mean": 1.1010641283873055,
+      "delta_std": 0.003057780907575685,
+      "delta_min": 1.0954093933105469,
+      "delta_median": 1.1005536317825317,
+      "frac_delta_positive": 1.0,
+      "n_pair_views": 576,
+      "n_delta_samples": 576
+    },
+    {
+      "fold": 3,
+      "checkpoint": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push/fold_03_best_classification.pt",
+      "delta_mean": 1.1374232150121018,
+      "delta_std": 0.004988911760924145,
+      "delta_min": 1.1309754848480225,
+      "delta_median": 1.13703453540802,
+      "frac_delta_positive": 1.0,
+      "n_pair_views": 574,
+      "n_delta_samples": 574
+    },
+    {
+      "fold": 4,
+      "checkpoint": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push/fold_04_best_classification.pt",
+      "delta_mean": 0.9958132882359136,
+      "delta_std": 0.0014821695374589376,
+      "delta_min": 0.9875707626342773,
+      "delta_median": 0.9962714910507202,
+      "frac_delta_positive": 1.0,
+      "n_pair_views": 574,
+      "n_delta_samples": 574
+    }
+  ]
+}

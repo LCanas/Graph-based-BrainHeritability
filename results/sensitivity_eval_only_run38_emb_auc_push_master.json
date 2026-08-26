@@ -1,0 +1,724 @@
+{
+  "generated_at": "2026-08-01T12:59:12.797076+00:00",
+  "champion_config": {
+    "label": "38_emb_auc_push",
+    "eval_only": true,
+    "population_run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+    "comorb_mode": "graph_integrated",
+    "use_multitask_heads": true,
+    "use_comorbidity_nodes": true,
+    "comorbidity_dim": 10,
+    "weight_zygosity": 2.0,
+    "weight_kinship": 0.3,
+    "weight_graph_reg": 1.0,
+    "enable_cross_attention": true,
+    "gcn_channel_dims": [
+      256,
+      128,
+      64
+    ],
+    "pooling": "topk",
+    "n_splits": 5,
+    "seed": 42,
+    "output_prefix": "run38",
+    "checkpoint_kind": "classification"
+  },
+  "strata": {
+    "age_50_65": {
+      "n_pairs": 620,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_50_65.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_50_65/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_50_65/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_50_65",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_50_65/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.11382371896997041,
+        "h2_median": 0.04300477809777559,
+        "h2_iqr": 0.11328847642849982,
+        "distance_gap": 0.0009609043598175048,
+        "distance_gap_median": 0.021502375602722168,
+        "distance_gap_iqr": 0.06130035221576691,
+        "auc": 0.5140637140637141,
+        "auc_median": 0.5622895622895623,
+        "auc_iqr": 0.05824915824915822,
+        "zygosity_auc": 0.5794638694638695,
+        "zygosity_auc_median": 0.6767676767676768,
+        "zygosity_auc_iqr": 0.1141414141414141,
+        "zygosity_accuracy": 0.6613244891166687,
+        "zygosity_accuracy_median": 0.6842105388641357,
+        "zygosity_accuracy_iqr": 0.1812865138053894,
+        "kinship_auc": 0.7765382579642066,
+        "kinship_auc_median": 0.81609547123623,
+        "kinship_auc_iqr": 0.15712974296205628,
+        "kinship_accuracy": 0.730847442150116,
+        "kinship_accuracy_median": 0.7131147384643555,
+        "kinship_accuracy_iqr": 0.04274851083755493
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999986886978149,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8852400183677673,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.38735923171043396,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "age_65_80": {
+      "n_pairs": 741,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_65_80.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_65_80/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_65_80/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_65_80",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_65_80/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.18823273228274454,
+        "h2_median": 0.1372516631923224,
+        "h2_iqr": 0.04165669811399386,
+        "distance_gap": 0.09411636739969254,
+        "distance_gap_median": 0.068625807762146,
+        "distance_gap_iqr": 0.020828336477279663,
+        "auc": 0.6303469785575049,
+        "auc_median": 0.6296296296296297,
+        "auc_iqr": 0.09052631578947379,
+        "zygosity_auc": 0.6680740740740742,
+        "zygosity_auc_median": 0.6315789473684211,
+        "zygosity_auc_iqr": 0.06736842105263163,
+        "zygosity_accuracy": 0.6333333492279053,
+        "zygosity_accuracy_median": 0.6590909361839294,
+        "zygosity_accuracy_iqr": 0.045454561710357666,
+        "kinship_auc": 0.7267813774524226,
+        "kinship_auc_median": 0.7239304812834224,
+        "kinship_auc_iqr": 0.018790849673202548,
+        "kinship_accuracy": 0.7229094862937927,
+        "kinship_accuracy_median": 0.7361111044883728,
+        "kinship_accuracy_iqr": 0.04794520139694214
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999983310699463,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8893802165985107,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3937661945819855,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "age_80_above": {
+      "n_pairs": 90,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/age_80_above.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_80_above/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_age_80_above/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_80_above",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_age_80_above/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.15471131205558777,
+        "h2_median": 0.0,
+        "h2_iqr": 0.03364815314610792,
+        "distance_gap": -0.027372121810913086,
+        "distance_gap_median": -0.06873629987239838,
+        "distance_gap_iqr": 0.12930603325366974,
+        "auc": 0.4666666666666666,
+        "auc_median": 0.25,
+        "auc_iqr": 0.41666666666666663,
+        "zygosity_auc": 0.6416666666666666,
+        "zygosity_auc_median": 0.6666666666666666,
+        "zygosity_auc_iqr": 0.375,
+        "zygosity_accuracy": 0.660000005364418,
+        "zygosity_accuracy_median": 0.6666666865348816,
+        "zygosity_accuracy_iqr": 0.2333332896232605,
+        "kinship_auc": 0.6926282051282051,
+        "kinship_auc_median": 0.75,
+        "kinship_auc_iqr": 0.21794871794871795,
+        "kinship_accuracy": 0.6970244407653808,
+        "kinship_accuracy_median": 0.7058823704719543,
+        "kinship_accuracy_iqr": 0.06578946113586426
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999983906745911,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9472260475158691,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3557678461074829,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "edu_low": {
+      "n_pairs": 450,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_low.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_low/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_low/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_low",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_low/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.14460452237257773,
+        "h2_median": 0.11934799949328112,
+        "h2_iqr": 0.1975834192598569,
+        "distance_gap": 0.06985464990139008,
+        "distance_gap_median": 0.059673964977264404,
+        "distance_gap_iqr": 0.09879171848297119,
+        "auc": 0.5790374331550802,
+        "auc_median": 0.5588235294117647,
+        "auc_iqr": 0.1481283422459892,
+        "zygosity_auc": 0.672038027332145,
+        "zygosity_auc_median": 0.7,
+        "zygosity_auc_iqr": 0.09411764705882353,
+        "zygosity_accuracy": 0.6480204284191131,
+        "zygosity_accuracy_median": 0.6666666865348816,
+        "zygosity_accuracy_iqr": 0.1111111044883728,
+        "kinship_auc": 0.7490059174770582,
+        "kinship_auc_median": 0.7843488649940263,
+        "kinship_auc_iqr": 0.025433903631901567,
+        "kinship_accuracy": 0.7165966510772706,
+        "kinship_accuracy_median": 0.7303370833396912,
+        "kinship_accuracy_iqr": 0.10374528169631958
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999984502792358,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9218211770057678,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3605336546897888,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "edu_mid": {
+      "n_pairs": 436,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_mid.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_mid/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_mid/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_mid",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_mid/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.1557418159702245,
+        "h2_median": 0.16384623306833834,
+        "h2_iqr": 0.07884211322061363,
+        "distance_gap": 0.061177784204483034,
+        "distance_gap_median": 0.08192309737205505,
+        "distance_gap_iqr": 0.03942108154296875,
+        "auc": 0.5483006535947713,
+        "auc_median": 0.5490196078431373,
+        "auc_iqr": 0.065359477124183,
+        "zygosity_auc": 0.6162091503267974,
+        "zygosity_auc_median": 0.6888888888888889,
+        "zygosity_auc_iqr": 0.392156862745098,
+        "zygosity_accuracy": 0.6285714268684387,
+        "zygosity_accuracy_median": 0.6428571343421936,
+        "zygosity_accuracy_iqr": 0.23076921701431274,
+        "kinship_auc": 0.7239635583586489,
+        "kinship_auc_median": 0.7042440318302388,
+        "kinship_auc_iqr": 0.09304050712583722,
+        "kinship_accuracy": 0.6752178192138671,
+        "kinship_accuracy_median": 0.6904761791229248,
+        "kinship_accuracy_iqr": 0.03179270029067993
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985694885254,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8567821979522705,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3487258553504944,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "edu_high": {
+      "n_pairs": 543,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/edu_high.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_high/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_edu_high/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_high",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_edu_high/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.12610013011085006,
+        "h2_median": 0.0,
+        "h2_iqr": 0.22711135880513633,
+        "distance_gap": 0.036102840304374696,
+        "distance_gap_median": -0.0051889568567276,
+        "distance_gap_iqr": 0.14559084177017212,
+        "auc": 0.5641847041847041,
+        "auc_median": 0.5555555555555556,
+        "auc_iqr": 0.12727272727272726,
+        "zygosity_auc": 0.6226839826839827,
+        "zygosity_auc_median": 0.6454545454545455,
+        "zygosity_auc_iqr": 0.039393939393939426,
+        "zygosity_accuracy": 0.6067204236984253,
+        "zygosity_accuracy_median": 0.625,
+        "zygosity_accuracy_iqr": 0.06451612710952759,
+        "kinship_auc": 0.7652981740374664,
+        "kinship_auc_median": 0.7563667232597623,
+        "kinship_auc_iqr": 0.10300827674023771,
+        "kinship_accuracy": 0.7159470081329345,
+        "kinship_accuracy_median": 0.7363636493682861,
+        "kinship_accuracy_iqr": 0.009345769882202148
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985694885254,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8460526466369629,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3890312910079956,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "bmi_healthy": {
+      "n_pairs": 653,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_healthy.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_healthy/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_healthy/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_healthy",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_healthy/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.14481637411776255,
+        "h2_median": 0.03548594173930941,
+        "h2_iqr": 0.02060852639451416,
+        "distance_gap": 0.06866013705730438,
+        "distance_gap_median": 0.017742976546287537,
+        "distance_gap_iqr": 0.010304272174835205,
+        "auc": 0.5581637498304165,
+        "auc_median": 0.5,
+        "auc_iqr": 0.07738095238095244,
+        "zygosity_auc": 0.6584893501560167,
+        "zygosity_auc_median": 0.7252747252747251,
+        "zygosity_auc_iqr": 0.16732804232804221,
+        "zygosity_accuracy": 0.6685803592205047,
+        "zygosity_accuracy_median": 0.707317054271698,
+        "zygosity_accuracy_iqr": 0.01794874668121338,
+        "kinship_auc": 0.7474330047103409,
+        "kinship_auc_median": 0.7989052146355518,
+        "kinship_auc_iqr": 0.023318412959410506,
+        "kinship_accuracy": 0.6825409889221191,
+        "kinship_accuracy_median": 0.694656491279602,
+        "kinship_accuracy_iqr": 0.03327369689941406
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985694885254,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.902430534362793,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3885182738304138,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "bmi_overweight": {
+      "n_pairs": 484,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_overweight.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_overweight/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_overweight/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_overweight",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_overweight/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.0717466960377234,
+        "h2_median": 0.0,
+        "h2_iqr": 0.161839060485363,
+        "distance_gap": 0.024174411594867707,
+        "distance_gap_median": -0.012133195996284485,
+        "distance_gap_iqr": 0.10049474239349365,
+        "auc": 0.572927807486631,
+        "auc_median": 0.5568181818181818,
+        "auc_iqr": 0.10782085561497334,
+        "zygosity_auc": 0.7012032085561497,
+        "zygosity_auc_median": 0.7272727272727273,
+        "zygosity_auc_iqr": 0.17499999999999993,
+        "zygosity_accuracy": 0.6745217740535736,
+        "zygosity_accuracy_median": 0.692307710647583,
+        "zygosity_accuracy_iqr": 0.048433005809783936,
+        "kinship_auc": 0.7372788483658049,
+        "kinship_auc_median": 0.7881828316610925,
+        "kinship_auc_iqr": 0.09097874750048673,
+        "kinship_accuracy": 0.7292475700378418,
+        "kinship_accuracy_median": 0.7473683953285217,
+        "kinship_accuracy_iqr": 0.06401717662811279
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985098838806,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.887355387210846,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3767349421977997,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "bmi_obese_class_1_2": {
+      "n_pairs": 253,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/bmi_obese_class_1_2.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_obese_class_1_2/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_bmi_obese_class_1_2/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_obese_class_1_2",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_bmi_obese_class_1_2/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.2554178354492973,
+        "h2_median": 0.09793432884746123,
+        "h2_iqr": 0.5552357806425009,
+        "distance_gap": 0.12731797695159913,
+        "distance_gap_median": 0.0489671528339386,
+        "distance_gap_iqr": 0.27858731150627136,
+        "auc": 0.5892857142857144,
+        "auc_median": 0.5694444444444444,
+        "auc_iqr": 0.1428571428571428,
+        "zygosity_auc": 0.6365079365079366,
+        "zygosity_auc_median": 0.625,
+        "zygosity_auc_iqr": 0.2777777777777778,
+        "zygosity_accuracy": 0.6104411900043487,
+        "zygosity_accuracy_median": 0.6000000238418579,
+        "zygosity_accuracy_iqr": 0.15416663885116577,
+        "kinship_auc": 0.6323949579831932,
+        "kinship_auc_median": 0.6544117647058822,
+        "kinship_auc_iqr": 0.1663865546218487,
+        "kinship_accuracy": 0.6663704872131347,
+        "kinship_accuracy_median": 0.6730769276618958,
+        "kinship_accuracy_iqr": 0.020408153533935547
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985694885254,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8325722813606262,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3564627766609192,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "activity_low": {
+      "n_pairs": 313,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_low.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_low/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_low/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_low",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_low/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.2531438158913737,
+        "h2_median": 0.0,
+        "h2_iqr": 0.4873369370720215,
+        "distance_gap": 0.1126930445432663,
+        "distance_gap_median": -0.01133108139038086,
+        "distance_gap_iqr": 0.2674262076616287,
+        "auc": 0.6212121212121213,
+        "auc_median": 0.5833333333333333,
+        "auc_iqr": 0.19696969696969702,
+        "zygosity_auc": 0.6320346320346321,
+        "zygosity_auc_median": 0.6904761904761905,
+        "zygosity_auc_iqr": 0.13744588744588748,
+        "zygosity_accuracy": 0.6077743351459504,
+        "zygosity_accuracy_median": 0.6315789222717285,
+        "zygosity_accuracy_iqr": 0.0154799222946167,
+        "kinship_auc": 0.6980431065642383,
+        "kinship_auc_median": 0.7270501835985311,
+        "kinship_auc_iqr": 0.06472748218014246,
+        "kinship_accuracy": 0.7044842362403869,
+        "kinship_accuracy_median": 0.6984127163887024,
+        "kinship_accuracy_iqr": 0.01147538423538208
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999984502792358,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9327871799468994,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.3494049310684204,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "activity_moderate": {
+      "n_pairs": 482,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_moderate.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_moderate/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_moderate/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_moderate",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_moderate/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.1978079758245151,
+        "h2_median": 0.20921221553769898,
+        "h2_iqr": 0.15129213228074367,
+        "distance_gap": 0.09890397489070893,
+        "distance_gap_median": 0.10460609942674637,
+        "distance_gap_iqr": 0.0756460651755333,
+        "auc": 0.6118308591992803,
+        "auc_median": 0.6203703703703703,
+        "auc_iqr": 0.028340080971659964,
+        "zygosity_auc": 0.6943957115009746,
+        "zygosity_auc_median": 0.7083333333333334,
+        "zygosity_auc_iqr": 0.08164642375168696,
+        "zygosity_accuracy": 0.6431989252567292,
+        "zygosity_accuracy_median": 0.6666666865348816,
+        "zygosity_accuracy_iqr": 0.04233872890472412,
+        "kinship_auc": 0.6971470158705542,
+        "kinship_auc_median": 0.6927083333333333,
+        "kinship_auc_iqr": 0.06900540865384619,
+        "kinship_accuracy": 0.6974145770072937,
+        "kinship_accuracy_median": 0.6947368383407593,
+        "kinship_accuracy_iqr": 0.03235357999801636
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999985694885254,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8673729300498962,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.38353782892227173,
+          "index": 37
+        }
+      ],
+      "error": null
+    },
+    "activity_high": {
+      "n_pairs": 449,
+      "status": "completed",
+      "skipped_reason": null,
+      "n_splits": 5,
+      "paths": {
+        "pairs_csv": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/data/sensitivity/activity_high.csv",
+        "run_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/38_emb_auc_push",
+        "eval_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_high/eval",
+        "eval_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/runs/sensitivity_eval_only/run38_activity_high/eval/metrics_summary.json",
+        "map_dir": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_high",
+        "atlas_json": "/cephfs/volumes/hpc_data_usr/k22030155/5e007278-b8a3-4c22-92a6-180fc6536acf/NeuroSpectral-GNN/results/maps/sensitivity_eval_only/run38_activity_high/heritability_regions_summary.json"
+      },
+      "metrics": {
+        "h2": 0.22752755657994958,
+        "h2_median": 0.1300973579944933,
+        "h2_iqr": 0.11564867261772838,
+        "distance_gap": 0.11253265440464019,
+        "distance_gap_median": 0.0650486946105957,
+        "distance_gap_iqr": 0.05782429873943329,
+        "auc": 0.6284495279593318,
+        "auc_median": 0.5735294117647058,
+        "auc_iqr": 0.1600399419026871,
+        "zygosity_auc": 0.7497458242556283,
+        "zygosity_auc_median": 0.7638888888888888,
+        "zygosity_auc_iqr": 0.04366376180101683,
+        "zygosity_accuracy": 0.718871796131134,
+        "zygosity_accuracy_median": 0.6800000071525574,
+        "zygosity_accuracy_iqr": 0.07999998331069946,
+        "kinship_auc": 0.7313848443223444,
+        "kinship_auc_median": 0.7614182692307693,
+        "kinship_auc_iqr": 0.18058531746031758,
+        "kinship_accuracy": 0.7414479970932006,
+        "kinship_accuracy_median": 0.7386363744735718,
+        "kinship_accuracy_iqr": 0.045454561710357666
+      },
+      "top_regions": [
+        {
+          "name": "ctx-lh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.9999986290931702,
+          "index": 27
+        },
+        {
+          "name": "ctx-rh-superiorparietal",
+          "short_name": "superiorparietal",
+          "H": 0.8622303605079651,
+          "index": 61
+        },
+        {
+          "name": "ctx-rh-cuneus",
+          "short_name": "cuneus",
+          "H": 0.35779422521591187,
+          "index": 37
+        }
+      ],
+      "error": null
+    }
+  }
+}
